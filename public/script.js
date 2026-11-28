@@ -9,7 +9,21 @@ const msgDiv = document.getElementById('message-handler');
         const dayDiv = document.querySelector('.day-section');
         const dayHead = document.getElementById('day-header');
         const sessHead = document.getElementById('session-header');
+        const startTodayButton = document.getElementById('start-today-btn');
+        const sessionNotesSlot = document.getElementById('session-notes-slot');
         const homeButton = document.getElementById('home-btn');
+        const progressButton = document.getElementById('progress-btn');
+        const workoutView = document.getElementById('workout-view');
+        const progressView = document.getElementById('progress-view');
+        const progressExerciseSelect = document.getElementById('progress-exercise');
+        const progressMetricSelect = document.getElementById('progress-metric');
+        const progressChart = document.getElementById('progress-chart');
+        const progressChartEmpty = document.getElementById('progress-chart-empty');
+        const consistencyHeatmap = document.getElementById('consistency-heatmap');
+        const heatmapYearLabel = document.getElementById('heatmap-year');
+        const heatmapSummary = document.getElementById('heatmap-summary');
+        const heatmapPrevYearBtn = document.getElementById('heatmap-prev-year');
+        const heatmapNextYearBtn = document.getElementById('heatmap-next-year');
         const exerciseSection = document.querySelector('.exercise-section');
         const exerciseForm = document.getElementById('exercise-form');
         const exerciseName = document.getElementById('exercise-name');
@@ -33,10 +47,13 @@ const msgDiv = document.getElementById('message-handler');
         const devVerificationLink = document.getElementById('dev-verification-link');
         const resendVerificationButton = document.getElementById('resend-verification-btn');
         const maxSplitDays = 14;
+        const maxBatchSets = 20;
         let sessionID;
         let prevTimer;
         let pendingVerificationEmail = '';
         let passwordResetToken = '';
+        let progressPoints = [];
+        let heatmapYear = new Date().getFullYear();
 
         function createBtn(text, id) {
             const button = document.createElement('button');
@@ -125,6 +142,576 @@ const msgDiv = document.getElementById('message-handler');
             appView.classList.remove('hidden');
             userGreeting.textContent = `Signed in as ${user.name}`;
             updateDayOptions(user.split_days);
+            showWorkoutView();
+        }
+
+        function notesSummaryLabel(notes = '') {
+            const trimmed = String(notes || '').trim();
+            if (!trimmed) {
+                return 'Add note';
+            }
+            const preview = trimmed.length > 48 ? `${trimmed.slice(0, 48)}…` : trimmed;
+            return `Note · ${preview}`;
+        }
+
+        async function saveSessionNotes(forSessionId, notesValue) {
+            const response = await apiFetch(`/sessions/${forSessionId}/notes`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ notes: notesValue })
+            });
+            const data = await response.json();
+            if (!data.success) {
+                displayMsg(data.message, true);
+                return null;
+            }
+            displayMsg(data.message, false);
+            return data.notes || '';
+        }
+
+        // Collapsed by default so notes stay available without a permanent empty box.
+        function createSessionNotesDetails(forSessionId, initialNotes = '') {
+            const details = document.createElement('details');
+            details.className = 'session-notes-details';
+
+            const summary = document.createElement('summary');
+            summary.textContent = notesSummaryLabel(initialNotes);
+            details.appendChild(summary);
+
+            const body = document.createElement('div');
+            body.className = 'session-notes-body';
+
+            const textarea = document.createElement('textarea');
+            textarea.className = 'session-notes-textarea';
+            textarea.maxLength = 2000;
+            textarea.rows = 3;
+            textarea.placeholder = 'Optional — cues, how it felt, anything to remember.';
+            textarea.value = initialNotes || '';
+
+            const actions = document.createElement('div');
+            actions.className = 'session-notes-actions';
+            const saveBtn = createBtn('Save', 'save-session-notes-btn');
+            saveBtn.type = 'button';
+            actions.appendChild(saveBtn);
+
+            body.append(textarea, actions);
+            details.appendChild(body);
+
+            saveBtn.addEventListener('click', async () => {
+                const savedNotes = await saveSessionNotes(forSessionId, textarea.value);
+                if (savedNotes === null) {
+                    return;
+                }
+                textarea.value = savedNotes;
+                summary.textContent = notesSummaryLabel(savedNotes);
+                details.open = false;
+            });
+
+            return details;
+        }
+
+        function hideSessionNotes() {
+            sessionNotesSlot.replaceChildren();
+        }
+
+        function showSessionNotes(forSessionId, notes = '') {
+            sessionNotesSlot.replaceChildren(
+                createSessionNotesDetails(forSessionId, notes)
+            );
+        }
+
+        // Collapsed summary by default; open to edit each logged set individually.
+        function createSessionExerciseDetails(group) {
+            const li = document.createElement('li');
+            li.className = 'session-exercise-item';
+
+            const details = document.createElement('details');
+            details.className = 'session-exercise-details';
+
+            const summary = document.createElement('summary');
+            summary.className = 'session-exercise-summary';
+
+            const summaryText = document.createElement('span');
+            summaryText.className = 'session-exercise-summary-text';
+            summaryText.textContent = formatExerciseSessionSummary(
+                group.exercise,
+                group.sets
+            );
+            summary.appendChild(summaryText);
+            details.appendChild(summary);
+
+            const body = document.createElement('div');
+            body.className = 'session-exercise-body';
+            details.appendChild(body);
+
+            const setsWrap = document.createElement('div');
+            setsWrap.className = 'session-set-edit-list';
+            body.appendChild(setsWrap);
+
+            const rowControls = [];
+
+            function refreshSummary() {
+                summaryText.textContent = formatExerciseSessionSummary(
+                    group.exercise,
+                    group.sets
+                );
+            }
+
+            function renderSetRows() {
+                setsWrap.replaceChildren();
+                rowControls.length = 0;
+
+                group.sets.forEach((log, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'session-set-edit-row';
+
+                    const label = document.createElement('span');
+                    label.className = 'set-label';
+                    label.textContent = `Set ${index + 1}`;
+
+                    const inputs = document.createElement('div');
+                    inputs.className = 'session-set-edit-inputs';
+
+                    const weightInput = createNumberInput(
+                        'updated-weight-input',
+                        'Weight',
+                        log.weight,
+                        'any'
+                    );
+                    const repsInput = createNumberInput(
+                        'updated-reps-input',
+                        'Completed reps',
+                        log.reps
+                    );
+
+                    const lbsLabel = document.createElement('span');
+                    lbsLabel.className = 'session-set-unit';
+                    lbsLabel.textContent = 'lbs ×';
+
+                    const repsLabel = document.createElement('span');
+                    repsLabel.className = 'session-set-unit';
+                    repsLabel.textContent = 'reps';
+
+                    inputs.append(weightInput, lbsLabel, repsInput, repsLabel);
+
+                    const removeBtn = createBtn('Remove', 'remove-set-btn');
+                    removeBtn.type = 'button';
+
+                    row.append(label, inputs, removeBtn);
+                    setsWrap.appendChild(row);
+
+                    const control = { log, row, label, weightInput, repsInput };
+                    rowControls.push(control);
+
+                    removeBtn.addEventListener('click', async () => {
+                        if (group.sets.length === 1) {
+                            displayMsg('Use Delete exercise to remove the whole lift.', true);
+                            return;
+                        }
+
+                        await apiFetch(`/logs/${log.log_id}`, { method: 'DELETE' });
+                        group.sets = group.sets.filter((set) => set.log_id !== log.log_id);
+                        refreshSummary();
+                        renderSetRows();
+                        displayMsg('Set removed.', false);
+                    });
+                });
+            }
+
+            renderSetRows();
+
+            const actions = document.createElement('div');
+            actions.className = 'session-exercise-actions';
+
+            const saveBtn = createBtn('Save sets', 'save-edit-btn');
+            saveBtn.type = 'button';
+            const deleteBtn = createBtn('Delete exercise', 'delete-log-btn');
+            deleteBtn.type = 'button';
+            actions.append(saveBtn, deleteBtn);
+            body.appendChild(actions);
+
+            saveBtn.addEventListener('click', async () => {
+                for (const control of rowControls) {
+                    if (
+                        !control.weightInput.reportValidity() ||
+                        !control.repsInput.reportValidity()
+                    ) {
+                        return;
+                    }
+                }
+
+                for (const control of rowControls) {
+                    const weight = control.weightInput.value;
+                    const reps = control.repsInput.value;
+                    const updateResponse = await apiFetch(`/logs/${control.log.log_id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ weight, reps })
+                    });
+                    const updateData = await updateResponse.json();
+                    if (!updateData.success) {
+                        displayMsg(updateData.message, true);
+                        return;
+                    }
+                    control.log.weight = weight;
+                    control.log.reps = reps;
+                }
+
+                refreshSummary();
+                details.open = false;
+                displayMsg('Sets updated.', false);
+            });
+
+            deleteBtn.addEventListener('click', async () => {
+                for (const log of [...group.sets]) {
+                    await apiFetch(`/logs/${log.log_id}`, { method: 'DELETE' });
+                }
+                li.remove();
+                displayMsg('Exercise logs deleted.', false);
+            });
+
+            li.appendChild(details);
+            return li;
+        }
+
+        function clearWorkoutPanels() {
+            dayList.replaceChildren();
+            logList.replaceChildren();
+            dayList.style.display = 'none';
+            logList.style.display = 'none';
+            hideSessionNotes();
+
+            const createSession = document.getElementById('create-sess-btn');
+            if (createSession) {
+                createSession.remove();
+            }
+        }
+
+        async function openSessionForLogging(day, forSessionId, notes = '', options = {}) {
+            const { unloggedOnly = false } = options;
+            sessionID = forSessionId;
+            inputDay.value = String(day);
+            dayHead.innerText = `Day ${day}`;
+            logList.replaceChildren();
+            logList.style.display = 'none';
+            sessHead.innerText = 'View Sessions';
+            inputDate.value = '';
+            showSessionNotes(forSessionId, notes);
+
+            if (unloggedOnly) {
+                const response = await apiFetch(`/sessions/${forSessionId}/day/${day}`);
+                const data = await response.json();
+                dayList.replaceChildren();
+                dayList.style.display = 'inline-block';
+                if (!data.logsExist) {
+                    displayMsg(data.message || 'No remaining exercises to log.', true);
+                    return;
+                }
+                data.logs.forEach((log) => {
+                    dayList.appendChild(logExercise(log, forSessionId));
+                });
+                return;
+            }
+
+            await getDays(`/days/${day}`, true, forSessionId);
+        }
+
+        function showWorkoutView() {
+            workoutView.classList.remove('hidden');
+            progressView.classList.add('hidden');
+        }
+
+        function showProgressView() {
+            workoutView.classList.add('hidden');
+            progressView.classList.remove('hidden');
+            loadProgressExercises();
+            loadConsistencyHeatmap(heatmapYear);
+        }
+
+        function formatSetSummary(sets) {
+            return sets.map((set) => `${set.weight} lbs × ${set.reps}`).join(', ');
+        }
+
+        function formatExerciseSessionSummary(exerciseName, sets) {
+            if (!sets.length) {
+                return exerciseName;
+            }
+
+            const setCount = sets.length;
+            const uniform = sets.every(
+                (set) => set.weight == sets[0].weight && set.reps == sets[0].reps
+            );
+
+            if (uniform) {
+                return `${exerciseName}: ${sets[0].weight} lbs × ${setCount} sets × ${sets[0].reps} reps`;
+            }
+
+            return `${exerciseName}: ${setCount} sets — ${formatSetSummary(sets)}`;
+        }
+
+        function metricLabel(metric) {
+            if (metric === 'volume') {
+                return 'Volume';
+            }
+            if (metric === 'estimated1rm') {
+                return 'Est. 1RM';
+            }
+            return 'Max weight';
+        }
+
+        function renderProgressChart() {
+            const metric = progressMetricSelect.value;
+            progressChart.replaceChildren();
+
+            if (!progressPoints.length) {
+                progressChartEmpty.textContent = 'No logged sets yet for this exercise.';
+                progressChartEmpty.classList.remove('hidden');
+                return;
+            }
+
+            progressChartEmpty.classList.add('hidden');
+
+            const values = progressPoints.map((point) => Number(point[metric]) || 0);
+            const width = 640;
+            const height = 260;
+            const padding = { top: 20, right: 24, bottom: 44, left: 52 };
+            const plotWidth = width - padding.left - padding.right;
+            const plotHeight = height - padding.top - padding.bottom;
+            const minValue = Math.min(...values);
+            const maxValue = Math.max(...values);
+            const valueSpan = maxValue - minValue || 1;
+            const yMin = Math.max(0, minValue - valueSpan * 0.1);
+            const yMax = maxValue + valueSpan * 0.1;
+            const ySpan = yMax - yMin || 1;
+
+            const coords = progressPoints.map((point, index) => {
+                const x = padding.left + (
+                    progressPoints.length === 1
+                        ? plotWidth / 2
+                        : (index / (progressPoints.length - 1)) * plotWidth
+                );
+                const y = padding.top + plotHeight - ((Number(point[metric]) - yMin) / ySpan) * plotHeight;
+                return { x, y, point };
+            });
+
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.setAttribute('class', 'progress-chart-svg');
+            svg.setAttribute('role', 'img');
+            svg.setAttribute(
+                'aria-label',
+                `${metricLabel(metric)} over ${progressPoints.length} sessions`
+            );
+
+            const axis = document.createElementNS(ns, 'path');
+            axis.setAttribute(
+                'd',
+                `M ${padding.left} ${padding.top} V ${padding.top + plotHeight} H ${padding.left + plotWidth}`
+            );
+            axis.setAttribute('class', 'chart-axis');
+            svg.appendChild(axis);
+
+            for (let tick = 0; tick <= 4; tick += 1) {
+                const value = yMin + (ySpan * tick) / 4;
+                const y = padding.top + plotHeight - (tick / 4) * plotHeight;
+                const grid = document.createElementNS(ns, 'line');
+                grid.setAttribute('x1', String(padding.left));
+                grid.setAttribute('x2', String(padding.left + plotWidth));
+                grid.setAttribute('y1', String(y));
+                grid.setAttribute('y2', String(y));
+                grid.setAttribute('class', 'chart-grid');
+                svg.appendChild(grid);
+
+                const label = document.createElementNS(ns, 'text');
+                label.setAttribute('x', String(padding.left - 8));
+                label.setAttribute('y', String(y + 4));
+                label.setAttribute('text-anchor', 'end');
+                label.setAttribute('class', 'chart-label');
+                label.textContent = Number.isInteger(value) ? String(value) : value.toFixed(1);
+                svg.appendChild(label);
+            }
+
+            if (coords.length > 1) {
+                const line = document.createElementNS(ns, 'polyline');
+                line.setAttribute(
+                    'points',
+                    coords.map((coord) => `${coord.x},${coord.y}`).join(' ')
+                );
+                line.setAttribute('class', 'chart-line');
+                svg.appendChild(line);
+            }
+
+            const labelIndexes = new Set([0, coords.length - 1]);
+            if (coords.length > 2) {
+                labelIndexes.add(Math.floor((coords.length - 1) / 2));
+            }
+
+            coords.forEach((coord, index) => {
+                const circle = document.createElementNS(ns, 'circle');
+                circle.setAttribute('cx', String(coord.x));
+                circle.setAttribute('cy', String(coord.y));
+                circle.setAttribute('r', '4.5');
+                circle.setAttribute('class', 'chart-point');
+                const title = document.createElementNS(ns, 'title');
+                title.textContent =
+                    `${coord.point.date}: ${coord.point[metric]} ` +
+                    `(${coord.point.setCount} set${coord.point.setCount === 1 ? '' : 's'})`;
+                circle.appendChild(title);
+                svg.appendChild(circle);
+
+                if (labelIndexes.has(index)) {
+                    const dateLabel = document.createElementNS(ns, 'text');
+                    dateLabel.setAttribute('x', String(coord.x));
+                    dateLabel.setAttribute('y', String(height - 14));
+                    dateLabel.setAttribute('text-anchor', 'middle');
+                    dateLabel.setAttribute('class', 'chart-label');
+                    dateLabel.textContent = coord.point.date.slice(5);
+                    svg.appendChild(dateLabel);
+                }
+            });
+
+            progressChart.appendChild(svg);
+        }
+
+        async function loadProgressExercises() {
+            const response = await apiFetch('/progress/exercises');
+            const data = await response.json();
+            if (!data.success) {
+                displayMsg(data.message || 'Could not load exercises.', true);
+                return;
+            }
+
+            const previousValue = progressExerciseSelect.value;
+            progressExerciseSelect.replaceChildren(new Option('Select an exercise', ''));
+            data.exercises.forEach((exercise) => {
+                progressExerciseSelect.add(
+                    new Option(exercise.exercise, String(exercise.exercise_id))
+                );
+            });
+
+            if (previousValue && [...progressExerciseSelect.options].some((opt) => opt.value === previousValue)) {
+                progressExerciseSelect.value = previousValue;
+                loadExerciseHistory(previousValue);
+            } else {
+                progressPoints = [];
+                progressChart.replaceChildren();
+                progressChartEmpty.textContent = data.exercises.length
+                    ? 'Choose an exercise to see its chart.'
+                    : 'Log a few workouts to unlock progress charts.';
+                progressChartEmpty.classList.remove('hidden');
+            }
+        }
+
+        async function loadExerciseHistory(exerciseId) {
+            if (!exerciseId) {
+                progressPoints = [];
+                progressChart.replaceChildren();
+                progressChartEmpty.textContent = 'Choose an exercise to see its chart.';
+                progressChartEmpty.classList.remove('hidden');
+                return;
+            }
+
+            const response = await apiFetch(`/progress/exercises/${exerciseId}`);
+            const data = await response.json();
+            if (!data.success) {
+                displayMsg(data.message || 'Could not load exercise history.', true);
+                return;
+            }
+
+            progressPoints = data.points || [];
+            renderProgressChart();
+        }
+
+        function intensityClass(logCount) {
+            if (logCount <= 0) {
+                return 'heat-empty';
+            }
+            if (logCount <= 3) {
+                return 'heat-1';
+            }
+            if (logCount <= 8) {
+                return 'heat-2';
+            }
+            if (logCount <= 15) {
+                return 'heat-3';
+            }
+            return 'heat-4';
+        }
+
+        async function loadConsistencyHeatmap(year) {
+            heatmapYear = year;
+            heatmapYearLabel.textContent = String(year);
+
+            const response = await apiFetch(`/progress/consistency?year=${year}`);
+            const data = await response.json();
+            if (!data.success) {
+                displayMsg(data.message || 'Could not load consistency data.', true);
+                return;
+            }
+
+            const byDate = new Map(
+                (data.days || []).map((day) => [day.date, day])
+            );
+            consistencyHeatmap.replaceChildren();
+
+            const months = document.createElement('div');
+            months.className = 'heatmap-months';
+
+            for (let month = 0; month < 12; month += 1) {
+                const monthBlock = document.createElement('div');
+                monthBlock.className = 'heatmap-month';
+
+                const label = document.createElement('span');
+                label.className = 'heatmap-month-label';
+                label.textContent = new Date(year, month, 1).toLocaleString(undefined, {
+                    month: 'short'
+                });
+                monthBlock.appendChild(label);
+
+                const grid = document.createElement('div');
+                grid.className = 'heatmap-grid';
+
+                const firstDay = new Date(year, month, 1);
+                const startWeekday = firstDay.getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                for (let pad = 0; pad < startWeekday; pad += 1) {
+                    const spacer = document.createElement('span');
+                    spacer.className = 'heat-cell heat-spacer';
+                    grid.appendChild(spacer);
+                }
+
+                for (let day = 1; day <= daysInMonth; day += 1) {
+                    const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const entry = byDate.get(date);
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = `heat-cell ${intensityClass(entry ? entry.logCount : 0)}`;
+                    cell.title = entry
+                        ? `${date}: Day ${entry.dayLogged}, ${entry.logCount} set${entry.logCount === 1 ? '' : 's'}`
+                        : `${date}: rest`;
+                    cell.setAttribute('aria-label', cell.title);
+                    if (entry) {
+                        cell.addEventListener('click', () => {
+                            showWorkoutView();
+                            inputDate.value = date;
+                            sessionForm.requestSubmit();
+                        });
+                    }
+                    grid.appendChild(cell);
+                }
+
+                monthBlock.appendChild(grid);
+                months.appendChild(monthBlock);
+            }
+
+            consistencyHeatmap.appendChild(months);
+            const trainedDays = data.days.length;
+            const totalSets = data.days.reduce((sum, day) => sum + day.logCount, 0);
+            heatmapSummary.textContent = trainedDays
+                ? `${trainedDays} training day${trainedDays === 1 ? '' : 's'} · ${totalSets} set${totalSets === 1 ? '' : 's'} logged in ${year}`
+                : `No sessions logged in ${year} yet.`;
         }
 
         function showVerificationHelp(email, verificationUrl) {
@@ -323,7 +910,7 @@ const msgDiv = document.getElementById('message-handler');
 
         initializeAuth();
 
-        async function getDays(url, createInputFields) {
+        async function getDays(url, createInputFields, forSessionId) {
             const response = await apiFetch(url);
             const data = await response.json();
             dayList.replaceChildren();
@@ -392,7 +979,7 @@ const msgDiv = document.getElementById('message-handler');
 
                     dayList.appendChild(li); 
                 } else {
-                    const li = logExercise(day);
+                    const li = logExercise(day, forSessionId);
                     dayList.appendChild(li);
                 }
             });
@@ -479,9 +1066,12 @@ const msgDiv = document.getElementById('message-handler');
             });
         }
 
-        function logExercise(day) {
+        // Bind each log form to the session it was opened for. Viewing another
+        // date must not redirect these submits via the mutable sessionID var.
+        // Renders one row per target set so volume/history stay accurate.
+        function logExercise(day, forSessionId) {
             const li = document.createElement('li');
-            li.className = 'list-elements';
+            li.className = 'list-elements multi-set-entry';
             const span = document.createElement('span');
             if (day.weight == null || day.reps == null) {
                 span.textContent = formatExercise(day);
@@ -489,53 +1079,120 @@ const msgDiv = document.getElementById('message-handler');
                 span.textContent = `${formatExercise(day)} ( Previous: ${day.weight} lbs x ${day.reps} reps )`;
             }
             li.appendChild(span);
-            const div = document.createElement('form');
-            div.className = 'list-divs';
-            const newWeight = createNumberInput('new-weight-input', 'Weight', '', 'any');
-            const newReps = createNumberInput('new-reps-input', 'Completed reps');
-            div.append(
-                newWeight,
-                document.createTextNode(' lbs x '),
-                newReps,
-                document.createTextNode(' reps')
-            );
-            li.appendChild(div);
 
-            const logExerciseBtn = createBtn('Log', 'new-log-btn');
-            div.appendChild(logExerciseBtn);
+            const form = document.createElement('form');
+            form.className = 'multi-set-form';
+            li.appendChild(form);
 
-            div.addEventListener('submit', (event) => {
+            const setsContainer = document.createElement('div');
+            setsContainer.className = 'set-rows';
+            form.appendChild(setsContainer);
+
+            const targetSets = Number(day.target_sets) > 0 ? Number(day.target_sets) : 1;
+            const defaultWeight = day.weight != null ? String(day.weight) : '';
+            const defaultReps = day.target_reps != null
+                ? String(day.target_reps)
+                : (day.reps != null ? String(day.reps) : '');
+
+            function addSetRow(weightValue = defaultWeight, repsValue = defaultReps) {
+                if (setsContainer.children.length >= maxBatchSets) {
+                    displayMsg(`You can log at most ${maxBatchSets} sets at once.`, true);
+                    return;
+                }
+
+                const row = document.createElement('div');
+                row.className = 'set-row';
+
+                const setLabel = document.createElement('span');
+                setLabel.className = 'set-label';
+                setLabel.textContent = `Set ${setsContainer.children.length + 1}`;
+
+                const weightInput = createNumberInput('new-weight-input', 'Weight', weightValue, 'any');
+                const repsInput = createNumberInput('new-reps-input', 'Completed reps', repsValue);
+
+                row.append(
+                    setLabel,
+                    weightInput,
+                    document.createTextNode(' lbs × '),
+                    repsInput,
+                    document.createTextNode(' reps')
+                );
+                setsContainer.appendChild(row);
+                renumberSetRows();
+            }
+
+            function renumberSetRows() {
+                [...setsContainer.querySelectorAll('.set-label')].forEach((label, index) => {
+                    label.textContent = `Set ${index + 1}`;
+                });
+            }
+
+            for (let setNumber = 0; setNumber < targetSets; setNumber += 1) {
+                addSetRow();
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'multi-set-actions';
+            form.appendChild(actions);
+
+            const addSetBtn = createBtn('Add set', 'add-set-btn');
+            addSetBtn.type = 'button';
+            actions.appendChild(addSetBtn);
+
+            const logSetsBtn = createBtn('Log sets', 'new-log-btn');
+            actions.appendChild(logSetsBtn);
+
+            addSetBtn.addEventListener('click', () => {
+                const lastWeight = setsContainer.querySelector('.set-row:last-child .new-weight-input');
+                const lastReps = setsContainer.querySelector('.set-row:last-child .new-reps-input');
+                addSetRow(lastWeight?.value || defaultWeight, lastReps?.value || defaultReps);
+            });
+
+            form.addEventListener('submit', (event) => {
                 event.preventDefault();
-                async function newLog(url) {
-                    const response = await apiFetch(url, {
-                        method: 'POST', 
+                const rows = [...setsContainer.querySelectorAll('.set-row')];
+                const sets = [];
+
+                for (const row of rows) {
+                    const weightInput = row.querySelector('.new-weight-input');
+                    const repsInput = row.querySelector('.new-reps-input');
+                    if (!weightInput.reportValidity() || !repsInput.reportValidity()) {
+                        return;
+                    }
+                    sets.push({ weight: weightInput.value, reps: repsInput.value });
+                }
+
+                async function newLogs() {
+                    const response = await apiFetch('/logs/batch', {
+                        method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json' 
+                            'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({ sessionID: sessionID, exerciseID: day.exercise_id, weight: newWeight.value, reps: newReps.value})
+                        body: JSON.stringify({
+                            sessionID: forSessionId,
+                            exerciseID: day.exercise_id,
+                            sets
+                        })
                     });
                     const data = await response.json();
                     if (data.success) {
-                        span.textContent = `${formatExercise(day)} - ${newWeight.value} lbs x ${newReps.value} reps`;
-                        div.remove();
-                    }else {
+                        span.textContent =
+                            `${formatExercise(day)} - ${formatSetSummary(data.sets)}`;
+                        form.remove();
+                    } else {
                         displayMsg(data.message, true);
                     }
                 }
-                if (!newWeight.reportValidity() || !newReps.reportValidity()) {
-                    return;
-                }
-                newLog(`/logs`);
+
+                newLogs();
             });
 
             return li;
          }
 
         homeButton.addEventListener('click', () => {
-            dayList.replaceChildren();
-            logList.replaceChildren();
-            dayList.style.display = 'none';
-            logList.style.display = 'none';
+            showWorkoutView();
+            clearWorkoutPanels();
             dayHead.innerText = 'Begin logging';
             sessHead.innerText = 'View Sessions';
             inputDate.value = '';
@@ -545,16 +1202,73 @@ const msgDiv = document.getElementById('message-handler');
             exerciseSection.open = false;
             sessionID = undefined;
 
-            const createSession = document.getElementById('create-sess-btn');
-            if (createSession) {
-                createSession.remove();
-            }
-
             if (prevTimer > 0) {
                 clearTimeout(prevTimer);
             }
             msgDiv.textContent = '';
             msgDiv.classList.remove('error');
+        });
+
+        progressButton.addEventListener('click', () => {
+            showProgressView();
+        });
+
+        startTodayButton.addEventListener('click', async () => {
+            showWorkoutView();
+            const response = await apiFetch('/sessions/start-today', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: getLocalCalendarDate() })
+            });
+            const data = await response.json();
+            if (!data.success) {
+                displayMsg(data.message, true);
+                return;
+            }
+
+            const createSession = document.getElementById('create-sess-btn');
+            if (createSession) {
+                createSession.remove();
+            }
+
+            if (data.complete) {
+                sessionID = undefined;
+                inputDay.value = String(data.day);
+                dayHead.innerText = `Day ${data.day}`;
+                hideSessionNotes();
+                dayList.replaceChildren();
+                dayList.style.display = 'none';
+                inputDate.value = getLocalCalendarDate();
+                sessionForm.requestSubmit();
+                displayMsg(data.message, false);
+                return;
+            }
+
+            displayMsg(data.message, false);
+            await openSessionForLogging(
+                data.day,
+                data.sessID,
+                data.notes || '',
+                { unloggedOnly: Boolean(data.hasLogs) }
+            );
+        });
+
+        progressExerciseSelect.addEventListener('change', () => {
+            loadExerciseHistory(progressExerciseSelect.value);
+        });
+
+        progressMetricSelect.addEventListener('change', () => {
+            if (progressPoints.length) {
+                renderProgressChart();
+            }
+        });
+
+        heatmapPrevYearBtn.addEventListener('click', () => {
+            loadConsistencyHeatmap(heatmapYear - 1);
+        });
+
+        heatmapNextYearBtn.addEventListener('click', () => {
+            loadConsistencyHeatmap(heatmapYear + 1);
         });
 
         splitForm.addEventListener('submit', async (event) => {
@@ -649,9 +1363,12 @@ const msgDiv = document.getElementById('message-handler');
                         });
                         const data = await response.json();
                         if(!data.duplicate) {
-                            sessionID = data.sessID;
                             displayMsg(data.message, false);
-                            getDays(`/days/${value}`, true);
+                            await openSessionForLogging(
+                                value,
+                                data.sessID,
+                                data.notes || ''
+                            );
                         } else {
                             displayMsg(data.message, true);
                         }
@@ -672,139 +1389,67 @@ const msgDiv = document.getElementById('message-handler');
                 const response = await apiFetch(url);
                 const data = await response.json();
                 if (data.logsExist) {
-                    sessHead.innerText = `Day ${data.logs[0].dayLogged} - Logged on ${data.logs[0].date} `;
+                    // Viewing history must not overwrite the active logging
+                    // session. Keep the viewed id local for "Add more logs".
+                    const viewedSessionId = data.logs[0].session_id;
+                    const viewedDay = data.logs[0].dayLogged;
+                    const viewedNotes = data.session?.notes || '';
+                    sessHead.innerText = `Day ${viewedDay} - Logged on ${data.logs[0].date} `;
+
+                    const notesItem = document.createElement('li');
+                    notesItem.className = 'session-notes-item';
+                    notesItem.appendChild(
+                        createSessionNotesDetails(viewedSessionId, viewedNotes)
+                    );
+                    logList.appendChild(notesItem);
 
                     const logMoreBtn = createBtn('Add more logs', 'log-more-btn');
                     logList.appendChild(logMoreBtn);
-                    sessionID = data.logs[0].session_id;
 
                     logMoreBtn.addEventListener('click', () => {
-                        async function getNullLogs(url) {
-                            const response = await apiFetch(url);
-                            const data = await response.json();
-                            if(data.logsExist) {
+                        async function getNullLogs(nullLogsUrl) {
+                            const nullLogsResponse = await apiFetch(nullLogsUrl);
+                            const nullLogsData = await nullLogsResponse.json();
+                            if(nullLogsData.logsExist) {
                                 logMoreBtn.remove();
-                                data.logs.forEach(log => {
-                                    const li = logExercise(log);
+                                nullLogsData.logs.forEach(log => {
+                                    const li = logExercise(log, viewedSessionId);
                                     logList.appendChild(li);
-
                                 });
                             } else {
                                 logMoreBtn.remove();
-                                displayMsg(data.message, true);
+                                displayMsg(nullLogsData.message, true);
                             }
                         };
-                        getNullLogs(`/sessions/${sessionID}/day/${data.logs[0].dayLogged}`);
+                        getNullLogs(`/sessions/${viewedSessionId}/day/${viewedDay}`);
                     });
 
-                    data.logs.forEach(log => {
-                        const li = document.createElement('li');
-                        li.className = 'list-elements';
-                        const span = document.createElement('span');
-                        span.textContent = `${log.exercise}: ${log.weight} lbs x ${log.reps} reps`;
-                        li.appendChild(span);
-                        const div = document.createElement('div');
-                        div.className = 'list-divs';
-                        li.appendChild(div);
+                    const groupedLogs = [];
+                    data.logs.forEach((log) => {
+                        const lastGroup = groupedLogs[groupedLogs.length - 1];
+                        if (lastGroup && lastGroup.exercise === log.exercise) {
+                            lastGroup.sets.push(log);
+                        } else {
+                            groupedLogs.push({ exercise: log.exercise, sets: [log] });
+                        }
+                    });
 
-                        let inputsCreated = false;
-                        const editBtn = createBtn('Edit', 'edit-log-btn');
-                        div.appendChild(editBtn);
-
-                        editBtn.addEventListener('click', () => {
-                            editBtn.style.display = 'none';
-                            deleteLogBtn.style.display = 'none';
-                            if (!inputsCreated) {
-                                const span2 = document.createElement('form');
-                                span2.className = 'edit-log-controls';
-                                const updatedWeight = createNumberInput(
-                                    'updated-weight-input',
-                                    'Weight',
-                                    log.weight,
-                                    'any'
-                                );
-                                const updatedReps = createNumberInput(
-                                    'updated-reps-input',
-                                    'Completed reps',
-                                    log.reps
-                                );
-                                span2.append(
-                                    updatedWeight,
-                                    document.createTextNode(' lbs x '),
-                                    updatedReps,
-                                    document.createTextNode(' reps')
-                                );
-                                li.appendChild(span2);
-                                span.textContent = `${log.exercise}: `;
-                                inputsCreated = true;
-
-                                const saveEditBtn = createBtn('Save', 'save-edit-btn');
-                                span2.appendChild(saveEditBtn);
-
-                                span2.addEventListener('submit', (event) => {
-                                    event.preventDefault();
-                                    if (!updatedWeight.reportValidity() || !updatedReps.reportValidity()) {
-                                        return;
-                                    }
-
-                                    async function updateLog(url) {
-                                        const response = await apiFetch(url, {
-                                            method: 'PATCH',
-                                            headers: {
-                                                'Content-Type': 'application/json'
-                                            },
-                                            body: JSON.stringify({ weight: updatedWeight.value, reps: updatedReps.value }) 
-                                        });
-                                        const data = await response.json();
-                                        if (data.success) {
-                                            if (updatedWeight.value) {log.weight = updatedWeight.value;}
-                                            if (updatedReps.value) {log.reps = updatedReps.value;}
-                                            span.textContent = `${log.exercise}: ${log.weight} lbs x ${log.reps} reps`;
-                                            span2.remove();
-                                            editBtn.style.display = 'inline-block';
-                                            deleteLogBtn.style.display = 'inline-block';
-                                            inputsCreated = false;
-                                            displayMsg(data.message, false);
-                                        } else {
-                                           displayMsg(data.message, true);
-                                        }
-                                    }
-                                    updateLog(`/logs/${log.log_id}`)
-                                });
-                            
-                                const cancelEditBtn = createBtn('Cancel', 'cancel-edit-btn');
-                                cancelEditBtn.type = 'button';
-                                span2.appendChild(cancelEditBtn);
-
-                                cancelEditBtn.addEventListener('click', () => {
-                                    span.textContent = `${log.exercise}: ${log.weight} lbs x ${log.reps} reps`;
-                                    span2.remove();
-                                    editBtn.style.display = 'inline-block';
-                                    deleteLogBtn.style.display = 'inline-block';
-                                    inputsCreated = false;
-                                });
-                            }
-                        });
-
-                        const deleteLogBtn = createBtn('Delete', 'delete-log-btn');
-                        div.appendChild(deleteLogBtn);
-
-                        deleteLogBtn.addEventListener('click', () => {
-                            async function delLog(url) {
-                                const response = await apiFetch(url, {
-                                    method: 'DELETE'
-                                });
-                                const data = await response.json();
-                                li.remove();
-                                displayMsg(data.message, false);
-                            }
-                            delLog(`/logs/${log.log_id}`);
-                        });
-                        logList.appendChild(li); 
+                    groupedLogs.forEach((group) => {
+                        logList.appendChild(createSessionExerciseDetails(group));
                     });
                 } else {
                     if (data.sessionExists) {
                         sessHead.innerText = `Session created ${data.session.date}`;
+                        const notesItem = document.createElement('li');
+                        notesItem.className = 'session-notes-item';
+                        notesItem.appendChild(
+                            createSessionNotesDetails(
+                                data.session.session_id,
+                                data.session.notes || ''
+                            )
+                        );
+                        logList.appendChild(notesItem);
+
                         const li = document.createElement('li');
                         li.className = 'list-elements';
                         const span = document.createElement('span');
@@ -817,15 +1462,16 @@ const msgDiv = document.getElementById('message-handler');
                         const addLogsBtn = createBtn('Add logs', 'add-logs-btn');
                         div.appendChild(addLogsBtn);
 
-                        addLogsBtn.addEventListener('click', () => {
+                        addLogsBtn.addEventListener('click', async () => {
                             if (document.getElementById('delete-session-btn')) {
                                 deleteSessionBtn.remove();
                             }
                             addLogsBtn.remove();
-                            sessionID = data.session.session_id;
-                            dayHead.innerText = `Day ${data.session.dayLogged}`;
-                            getDays(`/days/${data.session.dayLogged}`, true);
-                            logList.style.display = 'none';
+                            await openSessionForLogging(
+                                data.session.dayLogged,
+                                data.session.session_id,
+                                data.session.notes || ''
+                            );
                             sessHead.innerText = 'View/Edit/Delete Sessions';
                         });
 
@@ -833,16 +1479,17 @@ const msgDiv = document.getElementById('message-handler');
                         div.appendChild(deleteSessionBtn);
 
                         deleteSessionBtn.addEventListener('click', () => {
-                            async function delSession(url) {
-                                const response = await apiFetch(url, {
+                            async function delSession(deleteUrl) {
+                                const deleteResponse = await apiFetch(deleteUrl, {
                                     method: 'DELETE'
                                 });
-                                const data = await response.json();
+                                const deleteData = await deleteResponse.json();
                                 logList.style.display = 'none';
                                 sessHead.innerText = 'View/Edit/Delete Sessions';
                                 dayList.style.display = 'none';
-                                dayHead.innerText = 'View exercises - Begin logging'; 
-                                displayMsg(data.message, false);
+                                dayHead.innerText = 'View exercises - Begin logging';
+                                hideSessionNotes();
+                                displayMsg(deleteData.message, false);
                             }
                             delSession(`/sessions/${data.session.session_id}`);
                         });

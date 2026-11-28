@@ -313,13 +313,222 @@
     grid-template-areas:
       "day session"
       "exercise exercise";
-    align-content: center;
-    align-items: center;
+    align-content: start;
+    align-items: start;
     width: calc(100% - 40px);
     max-width: 1100px;
     margin: 0 auto;
-    min-height: 85vh;
+    padding: 20px 0 40px;
     gap: 25px;
+  }
+
+  .progress-container {
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 24px auto 40px;
+    display: grid;
+    gap: 25px;
+  }
+
+  .progress-section {
+    background-color: var(--accent-color);
+    border: 1px solid #303030;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
+    padding: 36px 40px;
+    box-sizing: border-box;
+  }
+
+  #progress-header, #consistency-header {
+    color: var(--interactive-color);
+    font-weight: 600;
+    font-size: large;
+    margin: 0 0 8px;
+  }
+
+  .progress-copy {
+    color: var(--description-color);
+    margin: 0 0 18px;
+  }
+
+  .progress-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .progress-controls select,
+  #progress-exercise,
+  #progress-metric {
+    box-sizing: border-box;
+    width: 100%;
+    margin-left: 0;
+    margin-top: 6px;
+  }
+
+  .progress-chart {
+    width: 100%;
+    min-height: 260px;
+    background: #191919;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  .progress-chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .chart-axis {
+    fill: none;
+    stroke: #555;
+    stroke-width: 1.5;
+  }
+
+  .chart-grid {
+    stroke: #2f2f2f;
+    stroke-width: 1;
+  }
+
+  .chart-line {
+    fill: none;
+    stroke: var(--interactive-color);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .chart-point {
+    fill: var(--interactive-color);
+    stroke: #171717;
+    stroke-width: 1.5;
+  }
+
+  .chart-label {
+    fill: var(--description-color);
+    font-size: 11px;
+  }
+
+  .progress-empty {
+    color: var(--description-color);
+    margin: 12px 0 0;
+  }
+
+  .heatmap-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .heatmap-controls button {
+    margin-left: 0;
+    margin-top: 0;
+  }
+
+  #heatmap-year {
+    min-width: 4ch;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .heatmap-months {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px 12px;
+  }
+
+  .heatmap-month-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--description-color);
+    font-size: 0.85rem;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 14px);
+    gap: 3px;
+  }
+
+  .heat-cell {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #2a2a2a;
+    border-radius: 3px;
+    background: #1a1a1a;
+  }
+
+  .heat-spacer {
+    visibility: hidden;
+    pointer-events: none;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .heat-1 { background: #3d3420; border-color: #4a4028; }
+  .heat-2 { background: #6b5a24; border-color: #7a682c; }
+  .heat-3 { background: #b8962e; border-color: #c9a636; }
+  .heat-4 { background: var(--interactive-color); border-color: #ffe07a; }
+
+  .heat-cell:not(.heat-empty):not(.heat-spacer):hover {
+    outline: 1px solid var(--text-color);
+    cursor: pointer;
+  }
+
+  .multi-set-entry {
+    align-items: start;
+  }
+
+  .multi-set-form,
+  .session-set-list {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .set-rows,
+  .session-set-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .set-row,
+  .session-set-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .set-label,
+  .session-exercise-title {
+    color: var(--description-color);
+    min-width: 48px;
+  }
+
+  .session-exercise-title {
+    color: var(--text-color);
+    font-weight: 600;
+  }
+
+  .multi-set-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .multi-set-actions button {
+    margin-left: 0;
   }
 
   .day-section {
@@ -346,6 +555,19 @@
     }
     .container > .exercise-section {
       width: 100%;
+    }
+    .progress-container {
+      width: calc(100% - 24px);
+      margin: 16px auto 28px;
+    }
+    .progress-section {
+      padding: 24px 20px;
+    }
+    .progress-controls {
+      grid-template-columns: 1fr;
+    }
+    #app-view {
+      padding-bottom: 88px;
     }
     #message-handler {
       top: 12px;
@@ -428,13 +650,15 @@
     display: block;
   }
 
-  .submit-day-btn, #day-select, #create-sess-btn, #sess-date,
-  .submit-date-btn, #home-btn, #logout-btn, #new-log-btn,
-  #log-more-btn, #edit-log-btn, #save-edit-btn, #cancel-edit-btn, #delete-log-btn,
+  .submit-day-btn, #day-select, #create-sess-btn, #start-today-btn, #sess-date,
+  .submit-date-btn, #home-btn, #progress-btn, #logout-btn, #new-log-btn,
+  #add-set-btn, #log-more-btn, #edit-log-btn, #save-edit-btn, #cancel-edit-btn, #delete-log-btn,
   #delete-session-btn, #add-logs-btn, #exercise-day, #add-exercise-btn,
   #edit-exercise-btn, #save-exercise-btn, #cancel-exercise-btn,
-  #remove-exercise-btn, #save-split-btn, #split-days,
-  #confirm-remove-exercise-btn, #keep-exercise-btn {
+  #remove-exercise-btn, #remove-set-btn, #save-split-btn, #split-days,
+  #confirm-remove-exercise-btn, #keep-exercise-btn,
+  #heatmap-prev-year, #heatmap-next-year, #progress-exercise, #progress-metric,
+  #save-session-notes-btn {
     color: var(--text-color);
     background-color: #191919;
     border-radius: 5px;
@@ -445,13 +669,14 @@
     margin-top: 10px;
   }
 
-  #day-select, #sess-date, #exercise-day, #split-days {
+  #day-select, #sess-date, #exercise-day, #split-days,
+  #progress-exercise, #progress-metric {
     color: var(--text-color);
     background-color: #191919;
   }
 
   .new-weight-input, .new-reps-input,
-  .updated-weight-input, .updated-reps-input,
+  .updated-weight-input, .updated-reps-input, .updated-sets-input,
   #exercise-name, #exercise-sets, #exercise-reps,
   .edit-exercise-name, .edit-exercise-sets, .edit-exercise-reps {
     width: 70px;
@@ -465,28 +690,209 @@
    
   }
 
-  .new-weight-input:hover, .new-reps-input:hover, .updated-weight-input:hover, .updated-reps-input:hover,
-  .submit-day-btn:hover, #day-select:hover, #create-sess-btn:hover, #sess-date:hover, 
-  .submit-date-btn:hover, #home-btn:hover, #logout-btn:hover, #new-log-btn:hover,
-  #log-more-btn:hover, #edit-log-btn:hover, #add-logs-btn:hover, #cancel-edit-btn:hover,
+  .new-weight-input:hover, .new-reps-input:hover,
+  .updated-weight-input:hover, .updated-reps-input:hover, .updated-sets-input:hover,
+  .submit-day-btn:hover, #day-select:hover, #create-sess-btn:hover, #start-today-btn:hover, #sess-date:hover, 
+  .submit-date-btn:hover, #home-btn:hover, #progress-btn:hover, #logout-btn:hover, #new-log-btn:hover,
+  #add-set-btn:hover, #log-more-btn:hover, #edit-log-btn:hover, #add-logs-btn:hover, #cancel-edit-btn:hover,
   #delete-log-btn:hover, #delete-session-btn:hover, #exercise-day:hover, #add-exercise-btn:hover,
   #edit-exercise-btn:hover, #save-exercise-btn:hover, #cancel-exercise-btn:hover,
-  #remove-exercise-btn:hover, #save-split-btn:hover, #split-days:hover,
-  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover {
+  #remove-exercise-btn:hover, #remove-set-btn:hover, #save-split-btn:hover, #split-days:hover,
+  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover,
+  #heatmap-prev-year:hover, #heatmap-next-year:hover,
+  #progress-exercise:hover, #progress-metric:hover,
+  #save-session-notes-btn:hover {
     border-color: var(--interactive-color);
     background-color: #191919;
     cursor: pointer;
   }
 
-  .submit-day-btn:hover, #create-sess-btn:hover, .submit-date-btn:hover,
-  #home-btn:hover, #logout-btn:hover, #new-log-btn:hover, #log-more-btn:hover,
-  #edit-log-btn:hover, #add-logs-btn:hover, #save-edit-btn:hover,
+  .submit-day-btn:hover, #create-sess-btn:hover, #start-today-btn:hover, .submit-date-btn:hover,
+  #home-btn:hover, #progress-btn:hover, #logout-btn:hover, #new-log-btn:hover, #add-set-btn:hover,
+  #log-more-btn:hover, #edit-log-btn:hover, #add-logs-btn:hover, #save-edit-btn:hover,
   #cancel-edit-btn:hover, #delete-log-btn:hover, #delete-session-btn:hover,
   #add-exercise-btn:hover, #edit-exercise-btn:hover, #save-exercise-btn:hover,
-  #cancel-exercise-btn:hover, #remove-exercise-btn:hover, #save-split-btn:hover,
-  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover {
+  #cancel-exercise-btn:hover, #remove-exercise-btn:hover, #remove-set-btn:hover, #save-split-btn:hover,
+  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover,
+  #heatmap-prev-year:hover, #heatmap-next-year:hover,
+  #save-session-notes-btn:hover {
     color: var(--primary-color);
     background-color: var(--interactive-color);
+  }
+
+  .start-today-bar {
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 12px auto 0;
+  }
+
+  #start-today-btn {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    padding: 10px 18px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  /* Mobile overrides must come after the desktop #start-today-btn rules
+     so width: auto does not win on small screens. */
+  @media screen and (max-width: 700px) {
+    .start-today-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      z-index: 900;
+    }
+
+    #start-today-btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px 17px;
+      box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
+    }
+  }
+
+  .session-exercise-item {
+    list-style: none;
+    padding: 6px 0;
+  }
+
+  .session-exercise-details > summary {
+    cursor: pointer;
+    list-style-position: outside;
+    color: var(--text-color);
+    user-select: none;
+  }
+
+  .session-exercise-details > summary:hover {
+    color: var(--interactive-color);
+  }
+
+  .session-exercise-summary-text {
+    overflow-wrap: anywhere;
+  }
+
+  .session-exercise-body {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #191919;
+    border: 1px solid #333;
+    border-radius: 8px;
+  }
+
+  .session-set-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .session-set-edit-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .session-set-edit-row .set-label {
+    color: var(--description-color);
+    font-size: 0.9rem;
+  }
+
+  .session-set-edit-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .session-set-edit-inputs input {
+    box-sizing: border-box;
+    width: 72px;
+    margin: 0;
+  }
+
+  .session-set-unit {
+    color: var(--description-color);
+    font-size: 0.9rem;
+  }
+
+  .session-set-edit-row #remove-set-btn,
+  .session-exercise-actions button {
+    margin: 0;
+  }
+
+  .session-exercise-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  #session-notes-slot:empty {
+    display: none;
+  }
+
+  .session-notes-item {
+    list-style: none;
+    grid-column: 1 / -1;
+    padding: 4px 0;
+  }
+
+  .session-notes-details {
+    margin: 8px 0 0;
+  }
+
+  .session-notes-details > summary {
+    cursor: pointer;
+    color: var(--description-color);
+    font-size: 0.95rem;
+    user-select: none;
+  }
+
+  .session-notes-details > summary:hover {
+    color: var(--interactive-color);
+  }
+
+  .session-notes-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .session-notes-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    min-height: 64px;
+    padding: 10px 12px;
+    color: var(--text-color);
+    background: #191919;
+    border: 1px solid #3b3b3b;
+    border-radius: 6px;
+    font: inherit;
+  }
+
+  .session-notes-textarea:focus {
+    outline: 2px solid var(--interactive-color);
+    outline-offset: 1px;
+  }
+
+  .session-notes-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .session-notes-actions button {
+    margin: 0;
   }
 
   #save-edit-btn:hover {
@@ -495,7 +901,7 @@
     cursor: pointer;
   }
   #cancel-edit-btn:hover, #delete-log-btn:hover, #delete-session-btn:hover,
-  #cancel-exercise-btn:hover, #remove-exercise-btn:hover,
+  #cancel-exercise-btn:hover, #remove-exercise-btn:hover, #remove-set-btn:hover,
   #confirm-remove-exercise-btn:hover {
     border-color: red;
     color: white;
@@ -503,8 +909,9 @@
   }
 
   #day-select:focus, #sess-date:focus, #exercise-day:focus, #split-days:focus,
+  #progress-exercise:focus, #progress-metric:focus,
   .new-weight-input:focus, .new-reps-input:focus,
-  .updated-weight-input:focus, .updated-reps-input:focus,
+  .updated-weight-input:focus, .updated-reps-input:focus, .updated-sets-input:focus,
   #exercise-name:focus, #exercise-sets:focus, #exercise-reps:focus,
   .edit-exercise-name:focus, .edit-exercise-sets:focus,
   .edit-exercise-reps:focus {

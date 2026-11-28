@@ -83,14 +83,21 @@
         </div>
         <div class="header-actions">
           <button type="button" id="home-btn">Home</button>
+          <button type="button" id="progress-btn">Progress</button>
           <button type="button" id="logout-btn">Sign out</button>
         </div>
       </header>
 
-      <div class="container">
+      <div class="start-today-bar">
+        <button type="button" id="start-today-btn">Start today's workout</button>
+      </div>
+
+      <div id="workout-view" class="container">
         <div class="day-section">
           <p id="day-header">Begin logging</p>
-          <ul class="exercise-list"></ul> <br>
+          <ul class="exercise-list"></ul>
+          <div id="session-notes-slot"></div>
+          <br>
           <form id="day-form">
               <label for="day-select">Workout day</label>
               <select id="day-select" name="day" required></select>
@@ -138,6 +145,43 @@
               <button type="submit" class="submit-date-btn">Go</button>
           </form>
         </div>
+      </div>
+
+      <div id="progress-view" class="progress-container hidden">
+        <section class="progress-section">
+          <p id="progress-header">Exercise progress</p>
+          <p class="progress-copy">Track how a lift moves over time by max weight, volume, or estimated 1RM.</p>
+          <div class="progress-controls">
+            <div>
+              <label for="progress-exercise">Exercise</label>
+              <select id="progress-exercise">
+                <option value="">Select an exercise</option>
+              </select>
+            </div>
+            <div>
+              <label for="progress-metric">Metric</label>
+              <select id="progress-metric">
+                <option value="maxWeight">Max weight</option>
+                <option value="volume">Volume (weight × reps)</option>
+                <option value="estimated1rm">Estimated 1RM</option>
+              </select>
+            </div>
+          </div>
+          <div id="progress-chart" class="progress-chart" role="img" aria-label="Exercise progress chart"></div>
+          <p id="progress-chart-empty" class="progress-empty">Choose an exercise to see its chart.</p>
+        </section>
+
+        <section class="progress-section">
+          <p id="consistency-header">Consistency</p>
+          <p class="progress-copy">Days you trained this year. Darker cells mean more sets logged that day.</p>
+          <div class="heatmap-controls">
+            <button type="button" id="heatmap-prev-year" aria-label="Previous year">←</button>
+            <span id="heatmap-year"></span>
+            <button type="button" id="heatmap-next-year" aria-label="Next year">→</button>
+          </div>
+          <div id="consistency-heatmap" class="consistency-heatmap" aria-label="Workout consistency heatmap"></div>
+          <p id="heatmap-summary" class="progress-empty"></p>
+        </section>
       </div>
     </div>
 

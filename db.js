@@ -40,6 +40,13 @@ function migrateDayTargets() {
     }
 }
 
+function migrateSessionNotes() {
+    const sessionColumns = columnNames('sessions');
+    if (!sessionColumns.has('notes')) {
+        db.exec('ALTER TABLE sessions ADD COLUMN notes TEXT');
+    }
+}
+
 try {
     db.pragma('foreign_keys = ON');
     db.pragma('journal_mode = WAL');
@@ -47,6 +54,7 @@ try {
     const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
     db.exec(schema);
     migrateDayTargets();
+    migrateSessionNotes();
     console.log('Schema executed successfully.');
 } catch (error) {
     console.error('Error executing schema:', error);

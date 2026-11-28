@@ -124,7 +124,7 @@ npm start
 
 Open http://localhost:3000.
 
-In development, no email provider is needed. Verification and password-reset links are printed to the server console (and returned to the frontend) so you can test the full flow locally.
+In development, no email provider is needed — leave `RESEND_API_KEY` unset in `.env`. Verification and password-reset links are printed to the server console (and returned to the frontend) so you can test the full flow locally.
 
 ### Environment Variables
 

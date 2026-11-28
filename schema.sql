@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     date TEXT NOT NULL,
     dayLogged INTEGER,
     userRef INTEGER,
+    notes TEXT,
     FOREIGN KEY (userRef) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
