@@ -261,6 +261,13 @@ const msgDiv = document.getElementById('message-handler');
                 setsWrap.replaceChildren();
                 rowControls.length = 0;
 
+                const header = document.createElement('div');
+                header.className = 'session-set-edit-header';
+                header.setAttribute('aria-hidden', 'true');
+                header.innerHTML =
+                    '<span></span><span>lbs</span><span>reps</span><span></span>';
+                setsWrap.appendChild(header);
+
                 group.sets.forEach((log, index) => {
                     const row = document.createElement('div');
                     row.className = 'session-set-edit-row';
@@ -268,9 +275,6 @@ const msgDiv = document.getElementById('message-handler');
                     const label = document.createElement('span');
                     label.className = 'set-label';
                     label.textContent = `Set ${index + 1}`;
-
-                    const inputs = document.createElement('div');
-                    inputs.className = 'session-set-edit-inputs';
 
                     const weightInput = createNumberInput(
                         'updated-weight-input',
@@ -284,20 +288,10 @@ const msgDiv = document.getElementById('message-handler');
                         log.reps
                     );
 
-                    const lbsLabel = document.createElement('span');
-                    lbsLabel.className = 'session-set-unit';
-                    lbsLabel.textContent = 'lbs ×';
-
-                    const repsLabel = document.createElement('span');
-                    repsLabel.className = 'session-set-unit';
-                    repsLabel.textContent = 'reps';
-
-                    inputs.append(weightInput, lbsLabel, repsInput, repsLabel);
-
                     const removeBtn = createBtn('Remove', 'remove-set-btn');
                     removeBtn.type = 'button';
 
-                    row.append(label, inputs, removeBtn);
+                    row.append(label, weightInput, repsInput, removeBtn);
                     setsWrap.appendChild(row);
 
                     const control = { log, row, label, weightInput, repsInput };
@@ -414,6 +408,19 @@ const msgDiv = document.getElementById('message-handler');
             }
 
             await getDays(`/days/${day}`, true, forSessionId);
+        }
+
+        // Session history never mounts log forms — hand off to the day card.
+        // If that session is already open for logging, keep a single surface.
+        async function resumeSessionFromHistory(day, forSessionId, notes = '', options = {}) {
+            const alreadyOpen = Number(sessionID) === Number(forSessionId)
+                && dayList.querySelector('.log-exercise-item');
+            if (alreadyOpen) {
+                displayMsg('Workout already open — continue logging on the left.', false);
+                dayHead.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            await openSessionForLogging(day, forSessionId, notes, options);
         }
 
         function showWorkoutView() {
@@ -1068,25 +1075,52 @@ const msgDiv = document.getElementById('message-handler');
 
         // Bind each log form to the session it was opened for. Viewing another
         // date must not redirect these submits via the mutable sessionID var.
-        // Renders one row per target set so volume/history stay accurate.
+        // Collapsed by default; expand to edit every set for that lift.
         function logExercise(day, forSessionId) {
             const li = document.createElement('li');
-            li.className = 'list-elements multi-set-entry';
-            const span = document.createElement('span');
-            if (day.weight == null || day.reps == null) {
-                span.textContent = formatExercise(day);
-            } else {
-                span.textContent = `${formatExercise(day)} ( Previous: ${day.weight} lbs x ${day.reps} reps )`;
+            li.className = 'session-exercise-item log-exercise-item';
+
+            const details = document.createElement('details');
+            details.className = 'session-exercise-details';
+
+            const summary = document.createElement('summary');
+            summary.className = 'session-exercise-summary';
+
+            const summaryText = document.createElement('span');
+            summaryText.className = 'session-exercise-summary-text';
+
+            const summaryTitle = document.createElement('span');
+            summaryTitle.className = 'session-exercise-summary-title';
+            summaryTitle.textContent = formatExercise(day);
+            summaryText.appendChild(summaryTitle);
+
+            if (day.weight != null && day.reps != null) {
+                const previous = document.createElement('span');
+                previous.className = 'session-exercise-summary-previous';
+                previous.textContent = `Previous: ${day.weight} lbs × ${day.reps} reps`;
+                summaryText.appendChild(previous);
             }
-            li.appendChild(span);
+            summary.appendChild(summaryText);
+            details.appendChild(summary);
+
+            const body = document.createElement('div');
+            body.className = 'session-exercise-body';
+            details.appendChild(body);
 
             const form = document.createElement('form');
             form.className = 'multi-set-form';
-            li.appendChild(form);
+            body.appendChild(form);
 
             const setsContainer = document.createElement('div');
             setsContainer.className = 'set-rows';
             form.appendChild(setsContainer);
+
+            const header = document.createElement('div');
+            header.className = 'set-rows-header';
+            header.setAttribute('aria-hidden', 'true');
+            header.innerHTML =
+                '<span></span><span>lbs</span><span>reps</span>';
+            setsContainer.appendChild(header);
 
             const targetSets = Number(day.target_sets) > 0 ? Number(day.target_sets) : 1;
             const defaultWeight = day.weight != null ? String(day.weight) : '';
@@ -1094,8 +1128,12 @@ const msgDiv = document.getElementById('message-handler');
                 ? String(day.target_reps)
                 : (day.reps != null ? String(day.reps) : '');
 
+            function currentSetCount() {
+                return setsContainer.querySelectorAll('.set-row').length;
+            }
+
             function addSetRow(weightValue = defaultWeight, repsValue = defaultReps) {
-                if (setsContainer.children.length >= maxBatchSets) {
+                if (currentSetCount() >= maxBatchSets) {
                     displayMsg(`You can log at most ${maxBatchSets} sets at once.`, true);
                     return;
                 }
@@ -1105,18 +1143,12 @@ const msgDiv = document.getElementById('message-handler');
 
                 const setLabel = document.createElement('span');
                 setLabel.className = 'set-label';
-                setLabel.textContent = `Set ${setsContainer.children.length + 1}`;
+                setLabel.textContent = `Set ${currentSetCount() + 1}`;
 
                 const weightInput = createNumberInput('new-weight-input', 'Weight', weightValue, 'any');
                 const repsInput = createNumberInput('new-reps-input', 'Completed reps', repsValue);
 
-                row.append(
-                    setLabel,
-                    weightInput,
-                    document.createTextNode(' lbs × '),
-                    repsInput,
-                    document.createTextNode(' reps')
-                );
+                row.append(setLabel, weightInput, repsInput);
                 setsContainer.appendChild(row);
                 renumberSetRows();
             }
@@ -1176,9 +1208,12 @@ const msgDiv = document.getElementById('message-handler');
                     });
                     const data = await response.json();
                     if (data.success) {
-                        span.textContent =
+                        li.className = 'list-elements';
+                        li.replaceChildren();
+                        const done = document.createElement('span');
+                        done.textContent =
                             `${formatExercise(day)} - ${formatSetSummary(data.sets)}`;
-                        form.remove();
+                        li.appendChild(done);
                     } else {
                         displayMsg(data.message, true);
                     }
@@ -1187,6 +1222,7 @@ const msgDiv = document.getElementById('message-handler');
                 newLogs();
             });
 
+            li.appendChild(details);
             return li;
          }
 
@@ -1389,11 +1425,12 @@ const msgDiv = document.getElementById('message-handler');
                 const response = await apiFetch(url);
                 const data = await response.json();
                 if (data.logsExist) {
-                    // Viewing history must not overwrite the active logging
-                    // session. Keep the viewed id local for "Add more logs".
+                    // History view stays read-only; remaining work hands off
+                    // to the day card via Continue workout.
                     const viewedSessionId = data.logs[0].session_id;
                     const viewedDay = data.logs[0].dayLogged;
                     const viewedNotes = data.session?.notes || '';
+                    const unloggedCount = Number(data.unloggedCount) || 0;
                     sessHead.innerText = `Day ${viewedDay} - Logged on ${data.logs[0].date} `;
 
                     const notesItem = document.createElement('li');
@@ -1403,26 +1440,18 @@ const msgDiv = document.getElementById('message-handler');
                     );
                     logList.appendChild(notesItem);
 
-                    const logMoreBtn = createBtn('Add more logs', 'log-more-btn');
-                    logList.appendChild(logMoreBtn);
-
-                    logMoreBtn.addEventListener('click', () => {
-                        async function getNullLogs(nullLogsUrl) {
-                            const nullLogsResponse = await apiFetch(nullLogsUrl);
-                            const nullLogsData = await nullLogsResponse.json();
-                            if(nullLogsData.logsExist) {
-                                logMoreBtn.remove();
-                                nullLogsData.logs.forEach(log => {
-                                    const li = logExercise(log, viewedSessionId);
-                                    logList.appendChild(li);
-                                });
-                            } else {
-                                logMoreBtn.remove();
-                                displayMsg(nullLogsData.message, true);
-                            }
-                        };
-                        getNullLogs(`/sessions/${viewedSessionId}/day/${viewedDay}`);
-                    });
+                    if (unloggedCount > 0) {
+                        const continueBtn = createBtn('Continue workout', 'continue-workout-btn');
+                        logList.appendChild(continueBtn);
+                        continueBtn.addEventListener('click', async () => {
+                            await resumeSessionFromHistory(
+                                viewedDay,
+                                viewedSessionId,
+                                viewedNotes,
+                                { unloggedOnly: true }
+                            );
+                        });
+                    }
 
                     const groupedLogs = [];
                     data.logs.forEach((log) => {
@@ -1459,20 +1488,19 @@ const msgDiv = document.getElementById('message-handler');
                         div.className = 'list-divs';
                         li.appendChild(div);
 
-                        const addLogsBtn = createBtn('Add logs', 'add-logs-btn');
-                        div.appendChild(addLogsBtn);
+                        const startLoggingBtn = createBtn('Start logging', 'start-logging-btn');
+                        div.appendChild(startLoggingBtn);
 
-                        addLogsBtn.addEventListener('click', async () => {
+                        startLoggingBtn.addEventListener('click', async () => {
                             if (document.getElementById('delete-session-btn')) {
                                 deleteSessionBtn.remove();
                             }
-                            addLogsBtn.remove();
-                            await openSessionForLogging(
+                            startLoggingBtn.remove();
+                            await resumeSessionFromHistory(
                                 data.session.dayLogged,
                                 data.session.session_id,
                                 data.session.notes || ''
                             );
-                            sessHead.innerText = 'View/Edit/Delete Sessions';
                         });
 
                         const deleteSessionBtn = createBtn('Delete session', 'delete-session-btn');
@@ -1485,9 +1513,9 @@ const msgDiv = document.getElementById('message-handler');
                                 });
                                 const deleteData = await deleteResponse.json();
                                 logList.style.display = 'none';
-                                sessHead.innerText = 'View/Edit/Delete Sessions';
+                                sessHead.innerText = 'View Sessions';
                                 dayList.style.display = 'none';
-                                dayHead.innerText = 'View exercises - Begin logging';
+                                dayHead.innerText = 'Begin logging';
                                 hideSessionNotes();
                                 displayMsg(deleteData.message, false);
                             }

@@ -1345,19 +1345,26 @@ app.get('/sessions/:date', (req, res) => {
             WHERE s.date = ? AND s.userRef = ?
             ORDER BY e.exercise COLLATE NOCASE ASC, l.log_id ASC
         `).all(sessionDate, req.user.user_id);
-        
-        if (printLogInfo.length > 0) { 
+        const unloggedCount = countUnloggedExercises(
+            checkSession.session_id,
+            checkSession.dayLogged,
+            req.user.user_id
+        );
+
+        if (printLogInfo.length > 0) {
             res.json({
                 sessionExists: true,
                 logsExist: true,
                 session: checkSession,
                 logs: printLogInfo,
+                unloggedCount
             });
         } else {
             res.json({
                 sessionExists: true,
                 logsExist: false,
-                session: checkSession
+                session: checkSession,
+                unloggedCount
             });
         }
         return;
