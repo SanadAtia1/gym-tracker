@@ -13,6 +13,7 @@ const msgDiv = document.getElementById('message-handler');
         const sessionNotesSlot = document.getElementById('session-notes-slot');
         const homeButton = document.getElementById('home-btn');
         const progressButton = document.getElementById('progress-btn');
+        const viewSwitch = document.querySelector('.view-switch');
         const workoutView = document.getElementById('workout-view');
         const progressView = document.getElementById('progress-view');
         const progressExerciseSelect = document.getElementById('progress-exercise');
@@ -423,14 +424,26 @@ const msgDiv = document.getElementById('message-handler');
             await openSessionForLogging(day, forSessionId, notes, options);
         }
 
+        // Slides the yellow pill in the header's Home/Progress switch.
+        function setActiveNav(isProgress) {
+            viewSwitch.classList.toggle('progress-active', isProgress);
+            const [active, inactive] = isProgress
+                ? [progressButton, homeButton]
+                : [homeButton, progressButton];
+            active.setAttribute('aria-current', 'page');
+            inactive.removeAttribute('aria-current');
+        }
+
         function showWorkoutView() {
             workoutView.classList.remove('hidden');
             progressView.classList.add('hidden');
+            setActiveNav(false);
         }
 
         function showProgressView() {
             workoutView.classList.add('hidden');
             progressView.classList.remove('hidden');
+            setActiveNav(true);
             loadProgressExercises();
             loadConsistencyHeatmap(heatmapYear);
         }
@@ -540,11 +553,39 @@ const msgDiv = document.getElementById('message-handler');
             }
 
             if (coords.length > 1) {
-                const line = document.createElementNS(ns, 'polyline');
-                line.setAttribute(
+                const linePoints = coords.map((coord) => `${coord.x},${coord.y}`).join(' ');
+                const baseline = padding.top + plotHeight;
+
+                // Soft gradient under the line (purely decorative).
+                const defs = document.createElementNS(ns, 'defs');
+                const gradient = document.createElementNS(ns, 'linearGradient');
+                gradient.id = 'chart-area-fill';
+                gradient.setAttribute('x1', '0');
+                gradient.setAttribute('y1', '0');
+                gradient.setAttribute('x2', '0');
+                gradient.setAttribute('y2', '1');
+                [['0%', '0.28'], ['100%', '0']].forEach(([offset, opacity]) => {
+                    const stop = document.createElementNS(ns, 'stop');
+                    stop.setAttribute('offset', offset);
+                    stop.setAttribute('stop-color', '#FFDB58');
+                    stop.setAttribute('stop-opacity', opacity);
+                    gradient.appendChild(stop);
+                });
+                defs.appendChild(gradient);
+                svg.appendChild(defs);
+
+                const area = document.createElementNS(ns, 'polygon');
+                area.setAttribute(
                     'points',
-                    coords.map((coord) => `${coord.x},${coord.y}`).join(' ')
+                    `${coords[0].x},${baseline} ${linePoints} ${coords[coords.length - 1].x},${baseline}`
                 );
+                area.setAttribute('class', 'chart-area');
+                svg.appendChild(area);
+
+                const line = document.createElementNS(ns, 'polyline');
+                line.setAttribute('points', linePoints);
+                // Normalised length lets CSS animate the line drawing in.
+                line.setAttribute('pathLength', '1');
                 line.setAttribute('class', 'chart-line');
                 svg.appendChild(line);
             }
@@ -560,6 +601,8 @@ const msgDiv = document.getElementById('message-handler');
                 circle.setAttribute('cy', String(coord.y));
                 circle.setAttribute('r', '4.5');
                 circle.setAttribute('class', 'chart-point');
+                circle.style.animationDelay =
+                    `${Math.round((index / Math.max(coords.length - 1, 1)) * 700)}ms`;
                 const title = document.createElementNS(ns, 'title');
                 title.textContent =
                     `${coord.point.date}: ${coord.point[metric]} ` +

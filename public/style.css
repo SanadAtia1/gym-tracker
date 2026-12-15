@@ -1,23 +1,52 @@
 :root {
-    --primary-color: #171717; 
+    --primary-color: #171717;
     --accent-color: #222222;
     --border-color: #282828;
     --text-color: #e5e5e5;
     --description-color: #A8AAAD;
     --interactive-color: #FFDB58;
+
+    /* Shared surface + motion tokens for the signed-in app. */
+    --surface-inset: #1b1b1b;
+    --surface-row: #1e1e1e;
+    --line: #303030;
+    --line-strong: #3b3b3b;
+    --accent-soft: rgb(255 219 88 / 14%);
+    --accent-glow: rgb(255 219 88 / 28%);
+    --danger: #e5484d;
+    --radius-card: 18px;
+    --radius-row: 12px;
+    --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   body {
+    margin: 0;
+    min-height: 100vh;
     background-color: var(--primary-color);
+    background-image:
+      radial-gradient(1100px 560px at 88% -8%, rgb(255 219 88 / 7%), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, rgb(255 219 88 / 4.5%), transparent 60%);
+    background-attachment: fixed;
     color: var(--text-color);
     color-scheme: dark;
     font-family: 'Roboto', sans-serif;
     font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    color: var(--primary-color);
+    background: var(--interactive-color);
   }
 
   .hidden {
     display: none !important;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Auth                                                               */
+  /* ------------------------------------------------------------------ */
 
   .auth-view {
     display: grid;
@@ -36,6 +65,7 @@
     border: 1px solid #343434;
     border-radius: 18px;
     box-shadow: 0 24px 70px rgb(0 0 0 / 40%);
+    animation: rise-in 600ms var(--ease-out) backwards;
   }
 
   .auth-forms {
@@ -242,32 +272,235 @@
     pointer-events: auto;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Motion                                                             */
+  /* ------------------------------------------------------------------ */
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes header-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes logged-pop {
+    0% {
+      transform: scale(0.97);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+    45% {
+      transform: scale(1.012);
+    }
+    100% {
+      transform: none;
+      box-shadow: 0 0 0 10px rgb(255 219 88 / 0%);
+    }
+  }
+
+  @keyframes check-in {
+    from {
+      opacity: 0;
+      transform: scale(0.3) rotate(-30deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes draw-line {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes point-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes notification-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* App shell: header + view switch                                    */
+  /* ------------------------------------------------------------------ */
+
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 800;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: calc(100% - 40px);
-    max-width: 1100px;
-    margin: 20px auto 0;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px max(20px, calc((100% - 1100px) / 2));
+    background: rgb(23 23 23 / 72%);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid rgb(255 255 255 / 6%);
+    animation: header-in 500ms var(--ease-out) backwards;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--interactive-color);
+    box-shadow: 0 8px 22px var(--accent-glow);
+  }
+
+  .brand-mark img {
+    width: 22px;
+    height: 22px;
   }
 
   .site-header h1 {
-    color: var(--interactive-color);
-    font-size: 1.4rem;
+    color: var(--text-color);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     margin: 0;
   }
 
   #user-greeting {
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
     color: var(--description-color);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
 
   .header-actions {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
   }
+
+  /* Segmented control: the yellow pill slides between views, echoing the
+     sliding panel on the sign-in card. */
+  .view-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    background: var(--surface-inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .view-switch::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--interactive-color);
+    box-shadow: 0 6px 18px var(--accent-glow);
+    transition: transform 450ms ease;
+  }
+
+  .view-switch.progress-active::before {
+    transform: translateX(100%);
+  }
+
+  .view-switch button {
+    position: relative;
+    z-index: 1;
+    min-width: 96px;
+    padding: 8px 18px;
+    color: var(--description-color);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 300ms ease;
+  }
+
+  .view-switch button:hover {
+    color: var(--text-color);
+    transform: none;
+  }
+
+  .view-switch button[aria-current="page"] {
+    color: var(--primary-color);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Toast                                                              */
+  /* ------------------------------------------------------------------ */
 
   #message-handler {
     position: fixed;
@@ -278,34 +511,117 @@
     width: min(360px, calc(100vw - 48px));
     padding: 14px 16px;
     color: var(--text-color);
-    background-color: #242424;
+    background-color: rgb(36 36 36 / 88%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid #3a3a3a;
     border-left: 4px solid var(--interactive-color);
-    border-radius: 10px;
-    box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
     line-height: 1.4;
     overflow-wrap: anywhere;
-    animation: notification-in 180ms ease-out;
+    animation: notification-in 260ms var(--ease-out);
   }
 
   #message-handler.error {
-    border-left-color: #ff5a5f;
+    border-left-color: var(--danger);
   }
 
   #message-handler:empty {
     display: none;
   }
 
-  @keyframes notification-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  /* ------------------------------------------------------------------ */
+  /* Hero: start today                                                  */
+  /* ------------------------------------------------------------------ */
+
+  .start-today-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 28px auto 0;
+    padding: 26px 32px;
+    overflow: hidden;
+    color: var(--primary-color);
+    background: linear-gradient(120deg, #FFDB58 0%, #ffe27a 55%, #f5cc3d 100%);
+    border-radius: var(--radius-card);
+    box-shadow: 0 24px 60px rgb(255 219 88 / 12%), 0 12px 30px rgb(0 0 0 / 35%);
+    animation: rise-in 600ms var(--ease-out) 60ms backwards;
   }
+
+  /* Soft rings give the banner some depth without imagery. */
+  .start-today-bar::before,
+  .start-today-bar::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgb(23 23 23 / 8%);
+    pointer-events: none;
+  }
+
+  .start-today-bar::before {
+    width: 260px;
+    height: 260px;
+    right: 120px;
+    top: -170px;
+  }
+
+  .start-today-bar::after {
+    width: 180px;
+    height: 180px;
+    right: -50px;
+    bottom: -110px;
+  }
+
+  .start-today-copy {
+    position: relative;
+  }
+
+  .start-today-copy h2 {
+    margin: 0 0 4px;
+    font-size: 1.6rem;
+    letter-spacing: -0.01em;
+  }
+
+  .start-today-copy p {
+    margin: 0;
+    color: rgb(23 23 23 / 72%);
+    line-height: 1.45;
+  }
+
+  #start-today-btn {
+    position: relative;
+    flex: none;
+    padding: 12px 26px;
+    color: var(--interactive-color);
+    background: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 25%);
+    transition: transform 200ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease;
+  }
+
+  #start-today-btn:hover {
+    transform: translateY(-2px);
+    background: #000;
+    box-shadow: 0 14px 30px rgb(0 0 0 / 32%);
+  }
+
+  #start-today-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Layout                                                             */
+  /* ------------------------------------------------------------------ */
 
   .container {
     display: grid;
@@ -318,170 +634,545 @@
     width: calc(100% - 40px);
     max-width: 1100px;
     margin: 0 auto;
-    padding: 20px 0 40px;
-    gap: 25px;
+    padding: 24px 0 48px;
+    gap: 24px;
   }
 
   .progress-container {
     width: calc(100% - 40px);
     max-width: 1100px;
-    margin: 24px auto 40px;
+    margin: 28px auto 48px;
     display: grid;
-    gap: 25px;
+    gap: 24px;
   }
 
-  .progress-section {
-    background-color: var(--accent-color);
-    border: 1px solid #303030;
-    border-radius: 12px;
-    box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
-    padding: 36px 40px;
+  .day-section {
+    grid-area: day;
+  }
+
+  .session-section {
+    grid-area: session;
+  }
+
+  .container > .exercise-section {
+    grid-area: exercise;
+    justify-self: center;
+    width: calc(50% - 12px);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Cards                                                              */
+  /* ------------------------------------------------------------------ */
+
+  .day-section, .exercise-section, .session-section, .progress-section {
+    position: relative;
     box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 34px 36px;
+    background: linear-gradient(180deg, #252525 0%, #202020 100%);
+    border: 1px solid #323232;
+    border-radius: var(--radius-card);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 4%),
+      0 24px 60px rgb(0 0 0 / 32%);
+    list-style: none;
+    animation: rise-in 600ms var(--ease-out) backwards;
+    transition: border-color 300ms ease, box-shadow 300ms ease;
   }
 
+  .day-section, .session-section {
+    min-height: 240px;
+  }
+
+  /* Thin accent highlight on the top edge of each card. */
+  .day-section::before, .exercise-section::before,
+  .session-section::before, .progress-section::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 219 88 / 45%), transparent);
+    opacity: 0.6;
+    transition: opacity 300ms ease;
+  }
+
+  .day-section:hover, .exercise-section:hover,
+  .session-section:hover, .progress-section:hover {
+    border-color: #3a3a3a;
+  }
+
+  .day-section:hover::before, .exercise-section:hover::before,
+  .session-section:hover::before, .progress-section:hover::before {
+    opacity: 1;
+  }
+
+  .day-section { animation-delay: 120ms; }
+  .session-section { animation-delay: 190ms; }
+  .container > .exercise-section { animation-delay: 260ms; }
+  .progress-section:nth-child(1) { animation-delay: 60ms; }
+  .progress-section:nth-child(2) { animation-delay: 140ms; }
+
+  #day-header, #exercise-header, #session-header,
   #progress-header, #consistency-header {
+    margin: 0 0 6px;
     color: var(--interactive-color);
-    font-weight: 600;
-    font-size: large;
-    margin: 0 0 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .progress-copy {
     color: var(--description-color);
-    margin: 0 0 18px;
+    margin: 0 0 20px;
+    line-height: 1.5;
   }
 
-  .progress-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 18px;
+  /* Manage split: collapsible card with a rotating chevron. */
+  .exercise-section:not([open]) {
+    padding: 20px 28px;
   }
 
-  .progress-controls select,
-  #progress-exercise,
-  #progress-metric {
-    box-sizing: border-box;
-    width: 100%;
-    margin-left: 0;
-    margin-top: 6px;
-  }
-
-  .progress-chart {
-    width: 100%;
-    min-height: 260px;
-    background: #191919;
-    border: 1px solid #333;
-    border-radius: 10px;
-    padding: 12px;
-    box-sizing: border-box;
-  }
-
-  .progress-chart-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .chart-axis {
-    fill: none;
-    stroke: #555;
-    stroke-width: 1.5;
-  }
-
-  .chart-grid {
-    stroke: #2f2f2f;
-    stroke-width: 1;
-  }
-
-  .chart-line {
-    fill: none;
-    stroke: var(--interactive-color);
-    stroke-width: 2.5;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-
-  .chart-point {
-    fill: var(--interactive-color);
-    stroke: #171717;
-    stroke-width: 1.5;
-  }
-
-  .chart-label {
-    fill: var(--description-color);
-    font-size: 11px;
-  }
-
-  .progress-empty {
-    color: var(--description-color);
-    margin: 12px 0 0;
-  }
-
-  .heatmap-controls {
+  #exercise-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
+    justify-content: space-between;
+    margin: 0;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
   }
 
-  .heatmap-controls button {
-    margin-left: 0;
-    margin-top: 0;
+  #exercise-header::-webkit-details-marker {
+    display: none;
   }
 
-  #heatmap-year {
-    min-width: 4ch;
-    text-align: center;
-    font-weight: 600;
+  #exercise-header::after,
+  .session-exercise-details > summary::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 4px 12px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 300ms var(--ease-out), margin 300ms var(--ease-out);
   }
 
-  .heatmap-months {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px 12px;
+  .exercise-section[open] > #exercise-header::after,
+  .session-exercise-details[open] > summary::after {
+    margin-bottom: -4px;
+    transform: rotate(-135deg);
   }
 
-  .heatmap-month-label {
-    display: block;
+  .exercise-section[open] #exercise-header {
     margin-bottom: 8px;
+  }
+
+  .exercise-section[open] .exercise-panel-content {
+    animation: reveal 320ms var(--ease-out) backwards;
+  }
+
+  .exercise-subheader {
+    margin: 26px 0 10px;
+    color: var(--interactive-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .exercise-subheader:first-child {
+    margin-top: 14px;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Form controls                                                      */
+  /* ------------------------------------------------------------------ */
+
+  label {
+    display: block;
+  }
+
+  #app-view label {
+    margin-bottom: 2px;
     color: var(--description-color);
     font-size: 0.85rem;
   }
 
-  .heatmap-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 14px);
-    gap: 3px;
+  :where(#app-view) :is(input, select, textarea) {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 12px;
+    color: var(--text-color);
+    background-color: #191919;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 500;
+    transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
   }
 
-  .heat-cell {
-    width: 14px;
-    height: 14px;
-    padding: 0;
-    margin: 0;
-    border: 1px solid #2a2a2a;
-    border-radius: 3px;
-    background: #1a1a1a;
+  :where(#app-view) :is(input, select, textarea):hover {
+    border-color: #555;
   }
 
-  .heat-spacer {
-    visibility: hidden;
-    pointer-events: none;
-    border-color: transparent;
-    background: transparent;
+  :where(#app-view) :is(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--interactive-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
-  .heat-1 { background: #3d3420; border-color: #4a4028; }
-  .heat-2 { background: #6b5a24; border-color: #7a682c; }
-  .heat-3 { background: #b8962e; border-color: #c9a636; }
-  .heat-4 { background: var(--interactive-color); border-color: #ffe07a; }
-
-  .heat-cell:not(.heat-empty):not(.heat-spacer):hover {
-    outline: 1px solid var(--text-color);
+  :where(#app-view) select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23A8AAAD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
     cursor: pointer;
   }
 
+  :where(#app-view) input[type="date"] {
+    cursor: pointer;
+  }
+
+  /* Label on top, control + Go button side by side. */
+  #day-form, #session-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 18px;
+  }
+
+  #day-form label, #session-form label {
+    grid-column: 1 / -1;
+  }
+
+  #day-select, #sess-date {
+    width: 100%;
+  }
+
+  #split-form, #exercise-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #split-days, #exercise-name, #exercise-sets, #exercise-reps,
+  #exercise-day, #progress-exercise, #progress-metric {
+    width: 100%;
+  }
+
+  .exercise-targets {
+    display: flex;
+    gap: 12px;
+  }
+
+  .exercise-targets > div {
+    flex: 1;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Buttons                                                            */
+  /* Low-specificity base so the variants below always win.            */
+  /* ------------------------------------------------------------------ */
+
+  :where(#app-view) button {
+    padding: 9px 20px;
+    color: var(--text-color);
+    background-color: var(--surface-inset);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      transform 200ms var(--ease-out),
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  :where(#app-view) button:hover {
+    color: var(--interactive-color);
+    border-color: var(--interactive-color);
+    transform: translateY(-1px);
+  }
+
+  :where(#app-view) button:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  :where(#app-view) button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--interactive-color);
+  }
+
+  /* Primary actions: filled yellow pills, like the sign-in button. */
+  :is(.submit-day-btn, .submit-date-btn, #create-sess-btn, #new-log-btn,
+      #save-split-btn, #add-exercise-btn, #start-logging-btn,
+      #continue-workout-btn, #save-edit-btn, #save-exercise-btn,
+      #save-session-notes-btn) {
+    color: var(--primary-color);
+    background-color: var(--interactive-color);
+    border-color: var(--interactive-color);
+  }
+
+  :is(.submit-day-btn, .submit-date-btn, #create-sess-btn, #new-log-btn,
+      #save-split-btn, #add-exercise-btn, #start-logging-btn,
+      #continue-workout-btn, #save-edit-btn, #save-exercise-btn,
+      #save-session-notes-btn):hover {
+    color: var(--primary-color);
+    background-color: #ffe27a;
+    border-color: #ffe27a;
+    box-shadow: 0 8px 20px var(--accent-glow);
+  }
+
+  /* Destructive actions turn red on hover. */
+  :is(#delete-log-btn, #delete-session-btn, #remove-exercise-btn,
+      #remove-set-btn, #confirm-remove-exercise-btn):hover {
+    color: #fff;
+    background-color: var(--danger);
+    border-color: var(--danger);
+    box-shadow: 0 8px 20px rgb(229 72 77 / 25%);
+  }
+
+  #logout-btn {
+    color: var(--description-color);
+    background: transparent;
+  }
+
+  #save-split-btn, #add-exercise-btn {
+    margin-top: 8px;
+    align-self: flex-start;
+  }
+
+  #create-sess-btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 20px;
+  }
+
+  #continue-workout-btn {
+    margin: 4px 0 12px;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Lists and rows                                                     */
+  /* ------------------------------------------------------------------ */
+
+  .exercise-list, .sess-log-list {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 14px 0 0;
+    padding-left: 0;
+  }
+
+  .exercise-list:empty, .sess-log-list:empty {
+    display: none;
+  }
+
+  .list-elements {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    background: var(--surface-row);
+    border: 1px solid #2e2e2e;
+    border-radius: var(--radius-row);
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+
+  .list-elements:hover {
+    border-color: #3a3a3a;
+    background: #212121;
+  }
+
+  .list-elements > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  /* A row in the day card that just got logged (its edit controls are gone). */
+  .exercise-list > .list-elements:not(:has(.exercise-actions)) {
+    border-color: rgb(255 219 88 / 35%);
+    background: linear-gradient(90deg, rgb(255 219 88 / 8%), var(--surface-row) 70%);
+    animation: logged-pop 600ms var(--ease-out) backwards;
+  }
+
+  .exercise-list > .list-elements:not(:has(.exercise-actions)) > span:first-child::before {
+    content: '✓';
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+    color: var(--primary-color);
+    background: var(--interactive-color);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 800;
+    vertical-align: 1px;
+    animation: check-in 400ms var(--ease-spring) 120ms backwards;
+  }
+
+  .exercise-actions, .list-divs {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .exercise-actions button, .list-divs button,
+  .remove-confirmation button {
+    margin: 0;
+    padding: 6px 16px;
+  }
+
+  .remove-confirmation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    animation: reveal 220ms var(--ease-out) backwards;
+  }
+
+  .remove-confirmation > span {
+    color: var(--description-color);
+    font-size: 0.9rem;
+  }
+
+  .edit-exercise-controls,
+  .edit-log-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    grid-column: 1 / -1;
+    margin-left: 0;
+    animation: reveal 220ms var(--ease-out) backwards;
+  }
+
+  .edit-exercise-controls button,
+  .edit-log-controls button {
+    margin: 0;
+    padding: 6px 16px;
+  }
+
+  .edit-exercise-name {
+    width: 150px;
+  }
+
+  .edit-exercise-sets, .edit-exercise-reps {
+    width: 70px;
+  }
+
+  /* Expandable exercise cards (logging + history). */
+  .session-exercise-item {
+    list-style: none;
+    margin-bottom: 8px;
+    background: var(--surface-row);
+    border: 1px solid #2e2e2e;
+    border-radius: var(--radius-row);
+    transition: border-color 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+  }
+
+  .session-exercise-item:hover {
+    border-color: #3a3a3a;
+  }
+
+  .session-exercise-item:has(> details[open]) {
+    background: #202020;
+    border-color: rgb(255 219 88 / 35%);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 25%);
+  }
+
+  .session-exercise-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    color: var(--text-color);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: color 200ms ease;
+  }
+
+  .session-exercise-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .session-exercise-details > summary::after {
+    color: var(--description-color);
+  }
+
+  .session-exercise-details > summary:hover,
+  .session-exercise-details > summary:hover::after,
+  .session-exercise-details[open] > summary::after {
+    color: var(--interactive-color);
+  }
+
+  .session-exercise-summary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .session-exercise-summary-title {
+    color: inherit;
+  }
+
+  .session-exercise-summary-previous {
+    color: var(--description-color);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .session-exercise-body {
+    margin: 0 10px 10px;
+    padding: 14px;
+    background: #191919;
+    border: 1px solid #2f2f2f;
+    border-radius: 10px;
+  }
+
+  .session-exercise-details[open] > .session-exercise-body {
+    animation: reveal 280ms var(--ease-out) backwards;
+  }
+
+  /* Rows animate in as they are rendered, with a short stagger. */
+  .exercise-list > li,
+  .sess-log-list > li,
+  .sess-log-list > button {
+    animation: row-in 380ms var(--ease-out) backwards;
+  }
+
+  .exercise-list > :nth-child(2), .sess-log-list > :nth-child(2) { animation-delay: 40ms; }
+  .exercise-list > :nth-child(3), .sess-log-list > :nth-child(3) { animation-delay: 80ms; }
+  .exercise-list > :nth-child(4), .sess-log-list > :nth-child(4) { animation-delay: 120ms; }
+  .exercise-list > :nth-child(5), .sess-log-list > :nth-child(5) { animation-delay: 160ms; }
+  .exercise-list > :nth-child(6), .sess-log-list > :nth-child(6) { animation-delay: 200ms; }
+  .exercise-list > :nth-child(7), .sess-log-list > :nth-child(7) { animation-delay: 240ms; }
+  .exercise-list > :nth-child(n+8), .sess-log-list > :nth-child(n+8) { animation-delay: 280ms; }
+
+  /* Set entry grids */
   .multi-set-form,
   .session-set-list {
     display: flex;
@@ -490,7 +1181,8 @@
   }
 
   .set-rows,
-  .session-set-list {
+  .session-set-list,
+  .session-set-edit-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -504,12 +1196,24 @@
     gap: 8px;
   }
 
+  .session-set-edit-header,
+  .session-set-edit-row {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .set-row, .session-set-edit-row {
+    animation: row-in 260ms var(--ease-out) backwards;
+  }
+
   .set-rows-header,
   .session-set-edit-header {
     color: var(--description-color);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 0 2px;
   }
@@ -532,7 +1236,8 @@
   .session-set-edit-row .updated-reps-input {
     width: 100%;
     min-width: 0;
-    box-sizing: border-box;
+    min-height: 36px;
+    padding: 6px 8px;
     text-align: center;
   }
 
@@ -544,7 +1249,7 @@
 
   .set-row .set-label,
   .session-set-edit-row .set-label {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     white-space: nowrap;
   }
 
@@ -553,334 +1258,28 @@
     font-weight: 600;
   }
 
-  .multi-set-actions {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .multi-set-actions button,
-  .multi-set-actions #add-set-btn,
-  .multi-set-actions #new-log-btn {
-    flex: 1 1 0;
-    margin: 0;
-    text-align: center;
-  }
-
-  .day-section {
-    grid-area: day;
-  }
-
-  .session-section {
-    grid-area: session;
-  }
-
-  .container > .exercise-section {
-    grid-area: exercise;
-    justify-self: center;
-    width: calc(50% - 12.5px);
-  }
-
-  @media screen and (max-width: 700px) {
-    .container {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "day"
-        "session"
-        "exercise";
-    }
-    .container > .exercise-section {
-      width: 100%;
-    }
-    .progress-container {
-      width: calc(100% - 24px);
-      margin: 16px auto 28px;
-    }
-    .progress-section {
-      padding: 24px 20px;
-    }
-    .progress-controls {
-      grid-template-columns: 1fr;
-    }
-    #app-view {
-      padding-bottom: 88px;
-    }
-    #message-handler {
-      top: 12px;
-      bottom: auto;
-      right: 12px;
-      left: 12px;
-      width: auto;
-      text-align: left;
-    }
-  }
-
-  .day-section, .exercise-section, .session-section {
-    position: relative;
-    background-color: var(--accent-color);
-    border: 1px solid #303030;
-    border-radius: 12px;
-    box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
-    padding: 50px;
-    min-height: 20vh;
-    min-width: 20vw;
-    width: 100%;
-    box-sizing: border-box;
-    list-style: none;
-  }
-
-  .exercise-section:not([open]) {
-    min-height: 0;
-    padding: 20px 30px;
-  }
-
-  #exercise-header {
-    cursor: pointer;
-  }
-
-  .exercise-section[open] #exercise-header {
-    margin-bottom: 24px;
-  }
-
-  .exercise-list:empty, .sess-log-list:empty {
-    display: none;
-  }
-
-  #day-header, #exercise-header, #session-header  {
-    color: var(--interactive-color);
-    font-weight: 600;
-    font-size: large;
-  }
-
-  .list-elements {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px 20px;
-    padding: 10px 0;
-  }
-
-  .exercise-list, .sess-log-list {
-    padding-left: 0;
-  }
-
-  .list-elements > span:first-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .exercise-actions, .list-divs {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .exercise-actions button, .list-divs button,
-  .remove-confirmation button {
-    margin: 0;
-  }
-
-  label {
-    display: block;
-  }
-
-  .submit-day-btn, #day-select, #create-sess-btn, #start-today-btn, #sess-date,
-  .submit-date-btn, #home-btn, #progress-btn, #logout-btn, #new-log-btn,
-  #add-set-btn, #continue-workout-btn, #start-logging-btn, #edit-log-btn, #save-edit-btn, #cancel-edit-btn, #delete-log-btn,
-  #delete-session-btn, #exercise-day, #add-exercise-btn,
-  #edit-exercise-btn, #save-exercise-btn, #cancel-exercise-btn,
-  #remove-exercise-btn, #remove-set-btn, #save-split-btn, #split-days,
-  #confirm-remove-exercise-btn, #keep-exercise-btn,
-  #heatmap-prev-year, #heatmap-next-year, #progress-exercise, #progress-metric,
-  #save-session-notes-btn {
-    color: var(--text-color);
-    background-color: #191919;
-    border-radius: 5px;
-    padding: 5px 17px;
-    border: 1px solid #3b3b3b;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-    margin-left: 10px;
-    margin-top: 10px;
-  }
-
-  #day-select, #sess-date, #exercise-day, #split-days,
-  #progress-exercise, #progress-metric {
-    color: var(--text-color);
-    background-color: #191919;
-  }
-
-  .new-weight-input, .new-reps-input,
-  .updated-weight-input, .updated-reps-input, .updated-sets-input,
-  #exercise-name, #exercise-sets, #exercise-reps,
-  .edit-exercise-name, .edit-exercise-sets, .edit-exercise-reps {
-    width: 70px;
-    height: 30px;
-    border-radius: 5px;
-    border: 2px solid; 
-    border-color: #3b3b3b;
-    color: var(--text-color);
-    background-color: #191919;
-    transition: border-color 0.3s ease; 
-   
-  }
-
-  .new-weight-input:hover, .new-reps-input:hover,
-  .updated-weight-input:hover, .updated-reps-input:hover, .updated-sets-input:hover,
-  .submit-day-btn:hover, #day-select:hover, #create-sess-btn:hover, #start-today-btn:hover, #sess-date:hover, 
-  .submit-date-btn:hover, #home-btn:hover, #progress-btn:hover, #logout-btn:hover, #new-log-btn:hover,
-  #add-set-btn:hover, #continue-workout-btn:hover, #start-logging-btn:hover, #edit-log-btn:hover, #cancel-edit-btn:hover,
-  #delete-log-btn:hover, #delete-session-btn:hover, #exercise-day:hover, #add-exercise-btn:hover,
-  #edit-exercise-btn:hover, #save-exercise-btn:hover, #cancel-exercise-btn:hover,
-  #remove-exercise-btn:hover, #remove-set-btn:hover, #save-split-btn:hover, #split-days:hover,
-  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover,
-  #heatmap-prev-year:hover, #heatmap-next-year:hover,
-  #progress-exercise:hover, #progress-metric:hover,
-  #save-session-notes-btn:hover {
-    border-color: var(--interactive-color);
-    background-color: #191919;
-    cursor: pointer;
-  }
-
-  .submit-day-btn:hover, #create-sess-btn:hover, #start-today-btn:hover, .submit-date-btn:hover,
-  #home-btn:hover, #progress-btn:hover, #logout-btn:hover, #new-log-btn:hover, #add-set-btn:hover,
-  #continue-workout-btn:hover, #start-logging-btn:hover, #edit-log-btn:hover, #save-edit-btn:hover,
-  #cancel-edit-btn:hover, #delete-log-btn:hover, #delete-session-btn:hover,
-  #add-exercise-btn:hover, #edit-exercise-btn:hover, #save-exercise-btn:hover,
-  #cancel-exercise-btn:hover, #remove-exercise-btn:hover, #remove-set-btn:hover, #save-split-btn:hover,
-  #confirm-remove-exercise-btn:hover, #keep-exercise-btn:hover,
-  #heatmap-prev-year:hover, #heatmap-next-year:hover,
-  #save-session-notes-btn:hover {
-    color: var(--primary-color);
-    background-color: var(--interactive-color);
-  }
-
-  .start-today-bar {
-    width: calc(100% - 40px);
-    max-width: 1100px;
-    margin: 12px auto 0;
-  }
-
-  #start-today-btn {
-    display: inline-block;
-    width: auto;
-    margin: 0;
-    padding: 10px 18px;
-    font-weight: 600;
-    font-size: 0.95rem;
-  }
-
-  /* Mobile overrides must come after the desktop section/button rules
-     so width/padding values do not get overridden. */
-  @media screen and (max-width: 700px) {
-    .day-section, .exercise-section, .session-section {
-      padding: 28px 18px;
-      min-width: 0;
-    }
-
-    .exercise-section:not([open]) {
-      padding: 16px 18px;
-    }
-
-    .start-today-bar {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      width: auto;
-      max-width: none;
-      margin: 0;
-      z-index: 900;
-    }
-
-    #start-today-btn {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 16px 17px;
-      box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
-    }
-  }
-
-  .session-exercise-item {
-    list-style: none;
-    padding: 6px 0;
-  }
-
-  .session-exercise-details > summary {
-    cursor: pointer;
-    list-style-position: outside;
-    color: var(--text-color);
-    user-select: none;
-  }
-
-  .session-exercise-details > summary:hover {
-    color: var(--interactive-color);
-  }
-
-  .session-exercise-summary-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .session-exercise-summary-title {
-    color: var(--text-color);
-  }
-
-  .session-exercise-summary-previous {
-    color: var(--description-color);
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-
-  .session-exercise-body {
-    margin-top: 10px;
-    padding: 12px;
-    background: #191919;
-    border: 1px solid #333;
-    border-radius: 8px;
-  }
-
-  .session-set-edit-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .session-set-edit-header,
-  .session-set-edit-row {
-    display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-  }
-
   .session-set-edit-row #remove-set-btn {
     margin: 0;
-    padding: 5px 12px;
+    padding: 6px 12px;
     white-space: nowrap;
   }
 
+  .multi-set-actions,
   .session-exercise-actions {
     display: flex;
     flex-wrap: nowrap;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
-  .session-exercise-actions button,
-  .session-exercise-actions #save-edit-btn,
-  .session-exercise-actions #delete-log-btn {
+  .multi-set-actions button,
+  .session-exercise-actions button {
     flex: 1 1 0;
     margin: 0;
     text-align: center;
   }
 
+  /* Session notes */
   #session-notes-slot:empty {
     display: none;
   }
@@ -888,7 +1287,7 @@
   .session-notes-item {
     list-style: none;
     grid-column: 1 / -1;
-    padding: 4px 0;
+    padding: 0 0 6px;
   }
 
   .session-notes-details {
@@ -896,39 +1295,51 @@
   }
 
   .session-notes-details > summary {
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 12px;
     color: var(--description-color);
-    font-size: 0.95rem;
+    background: var(--surface-inset);
+    border: 1px dashed #3a3a3a;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    list-style: none;
     user-select: none;
+    overflow-wrap: anywhere;
+    transition: color 200ms ease, border-color 200ms ease;
   }
 
-  .session-notes-details > summary:hover {
+  .session-notes-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .session-notes-details > summary::before {
+    content: '✎';
     color: var(--interactive-color);
+  }
+
+  .session-notes-details > summary:hover,
+  .session-notes-details[open] > summary {
+    color: var(--text-color);
+    border-color: var(--interactive-color);
   }
 
   .session-notes-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
+    animation: reveal 260ms var(--ease-out) backwards;
   }
 
   .session-notes-textarea {
-    box-sizing: border-box;
     width: 100%;
+    min-height: 72px;
     resize: vertical;
-    min-height: 64px;
-    padding: 10px 12px;
-    color: var(--text-color);
-    background: #191919;
-    border: 1px solid #3b3b3b;
-    border-radius: 6px;
-    font: inherit;
-  }
-
-  .session-notes-textarea:focus {
-    outline: 2px solid var(--interactive-color);
-    outline-offset: 1px;
+    line-height: 1.45;
   }
 
   .session-notes-actions {
@@ -941,111 +1352,324 @@
     margin: 0;
   }
 
-  #save-edit-btn:hover {
-    border-color: green;
-    background-color: var(--interactive-color);
+  /* ------------------------------------------------------------------ */
+  /* Progress                                                           */
+  /* ------------------------------------------------------------------ */
+
+  .progress-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .progress-chart {
+    width: 100%;
+    min-height: 260px;
+    padding: 14px;
+    box-sizing: border-box;
+    background:
+      radial-gradient(600px 220px at 50% 0%, rgb(255 219 88 / 4%), transparent 70%),
+      #191919;
+    border: 1px solid #2f2f2f;
+    border-radius: 14px;
+  }
+
+  .progress-chart:empty {
+    display: none;
+  }
+
+  .progress-chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .chart-axis {
+    fill: none;
+    stroke: #4a4a4a;
+    stroke-width: 1.5;
+  }
+
+  .chart-grid {
+    stroke: #2a2a2a;
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+
+  .chart-area {
+    fill: url(#chart-area-fill);
+    animation: fade-in 900ms ease 300ms backwards;
+  }
+
+  .chart-line {
+    fill: none;
+    stroke: var(--interactive-color);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 4px 10px rgb(255 219 88 / 35%));
+    animation: draw-line 1000ms var(--ease-out) forwards;
+  }
+
+  .chart-point {
+    fill: var(--interactive-color);
+    stroke: #171717;
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: point-in 360ms var(--ease-spring) backwards;
+    transition: transform 160ms var(--ease-out);
+    cursor: default;
+  }
+
+  .chart-point:hover {
+    transform: scale(1.5);
+  }
+
+  .chart-label {
+    fill: var(--description-color);
+    font-size: 11px;
+  }
+
+  .progress-empty {
+    color: var(--description-color);
+    margin: 12px 0 0;
+  }
+
+  .heatmap-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    padding: 4px;
+    background: var(--surface-inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  #heatmap-prev-year, #heatmap-next-year {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  #heatmap-prev-year:hover, #heatmap-next-year:hover {
+    color: var(--primary-color);
+    background: var(--interactive-color);
+    border-color: var(--interactive-color);
+    transform: none;
+  }
+
+  #heatmap-year {
+    min-width: 5ch;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .heatmap-months {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 18px 12px;
+  }
+
+  .heatmap-month {
+    animation: row-in 400ms var(--ease-out) backwards;
+  }
+
+  .heatmap-month:nth-child(2) { animation-delay: 25ms; }
+  .heatmap-month:nth-child(3) { animation-delay: 50ms; }
+  .heatmap-month:nth-child(4) { animation-delay: 75ms; }
+  .heatmap-month:nth-child(5) { animation-delay: 100ms; }
+  .heatmap-month:nth-child(6) { animation-delay: 125ms; }
+  .heatmap-month:nth-child(7) { animation-delay: 150ms; }
+  .heatmap-month:nth-child(8) { animation-delay: 175ms; }
+  .heatmap-month:nth-child(9) { animation-delay: 200ms; }
+  .heatmap-month:nth-child(10) { animation-delay: 225ms; }
+  .heatmap-month:nth-child(11) { animation-delay: 250ms; }
+  .heatmap-month:nth-child(12) { animation-delay: 275ms; }
+
+  .heatmap-month-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--description-color);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 14px);
+    gap: 3px;
+  }
+
+  #app-view .heat-cell {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    background: #1a1a1a;
+    cursor: default;
+    transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+  }
+
+  #app-view .heat-cell:hover {
+    transform: none;
+  }
+
+  #app-view .heat-empty:hover {
+    border-color: #2a2a2a;
+  }
+
+  #app-view .heat-spacer {
+    visibility: hidden;
+    pointer-events: none;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  #app-view .heat-1 { background: #3d3420; border-color: #4a4028; }
+  #app-view .heat-2 { background: #6b5a24; border-color: #7a682c; }
+  #app-view .heat-3 { background: #b8962e; border-color: #c9a636; }
+  #app-view .heat-4 {
+    background: var(--interactive-color);
+    border-color: #ffe07a;
+    box-shadow: 0 0 8px rgb(255 219 88 / 35%);
+  }
+
+  #app-view .heat-cell:not(.heat-empty):not(.heat-spacer):hover {
+    position: relative;
+    z-index: 1;
+    transform: scale(1.35);
+    outline: 1px solid var(--text-color);
     cursor: pointer;
   }
-  #cancel-edit-btn:hover, #delete-log-btn:hover, #delete-session-btn:hover,
-  #cancel-exercise-btn:hover, #remove-exercise-btn:hover, #remove-set-btn:hover,
-  #confirm-remove-exercise-btn:hover {
-    border-color: red;
-    color: white;
-    background-color: #c83f44;
+
+  #heatmap-summary {
+    margin-top: 20px;
   }
 
-  #day-select:focus, #sess-date:focus, #exercise-day:focus, #split-days:focus,
-  #progress-exercise:focus, #progress-metric:focus,
-  .new-weight-input:focus, .new-reps-input:focus,
-  .updated-weight-input:focus, .updated-reps-input:focus, .updated-sets-input:focus,
-  #exercise-name:focus, #exercise-sets:focus, #exercise-reps:focus,
-  .edit-exercise-name:focus, .edit-exercise-sets:focus,
-  .edit-exercise-reps:focus {
-    outline: 2px solid var(--interactive-color);
-    outline-offset: 1px;
-  }
-
-  #split-form, #exercise-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  #split-days {
-    box-sizing: border-box;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  #save-split-btn {
-    margin-left: 0;
-  }
-
-  .exercise-subheader {
-    color: var(--interactive-color);
-    margin-top: 28px;
-  }
-
-  #exercise-name {
-    box-sizing: border-box;
-    width: 100%;
-  }
-
-  .exercise-targets {
-    display: flex;
-    gap: 12px;
-  }
-
-  .exercise-targets > div {
-    flex: 1;
-  }
-
-  #exercise-sets, #exercise-reps {
-    box-sizing: border-box;
-    width: 100%;
-  }
-
-  #add-exercise-btn {
-    margin-left: 0;
-  }
-
-  .edit-exercise-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    grid-column: 1 / -1;
-    margin-left: 0;
-  }
-
-  .edit-exercise-controls button {
-    margin: 0;
-  }
-
-  .edit-exercise-name {
-    width: 150px;
-  }
-
-  .remove-confirmation {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .edit-log-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    grid-column: 1 / -1;
-  }
-
-  .edit-log-controls button {
-    margin: 0;
-  }
+  /* ------------------------------------------------------------------ */
+  /* Mobile                                                             */
+  /* ------------------------------------------------------------------ */
 
   @media screen and (max-width: 700px) {
+    .container {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "day"
+        "session"
+        "exercise";
+      width: calc(100% - 24px);
+      gap: 16px;
+      padding-top: 16px;
+    }
+
+    .container > .exercise-section {
+      width: 100%;
+    }
+
+    .progress-container {
+      width: calc(100% - 24px);
+      margin: 16px auto 28px;
+      gap: 16px;
+    }
+
+    .day-section, .exercise-section, .session-section, .progress-section {
+      padding: 24px 18px;
+      border-radius: 16px;
+    }
+
+    .day-section, .session-section {
+      min-height: 0;
+    }
+
+    .exercise-section:not([open]) {
+      padding: 16px 18px;
+    }
+
+    .progress-controls {
+      grid-template-columns: 1fr;
+    }
+
+    #app-view {
+      padding-bottom: 92px;
+    }
+
+    .site-header {
+      padding: 12px;
+    }
+
+    .header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .view-switch button {
+      min-width: 84px;
+      padding: 8px 14px;
+    }
+
+    /* The hero collapses into a floating action button on small screens. */
+    .start-today-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 900;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+      box-shadow: none;
+      animation-name: row-in;
+    }
+
+    .start-today-bar::before,
+    .start-today-bar::after,
+    .start-today-copy {
+      display: none;
+    }
+
+    #start-today-btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px 17px;
+      color: var(--primary-color);
+      background: var(--interactive-color);
+      border-color: var(--interactive-color);
+      box-shadow: 0 12px 30px rgb(0 0 0 / 50%), 0 6px 20px rgb(255 219 88 / 20%);
+    }
+
+    #start-today-btn:hover {
+      background: #ffe27a;
+      transform: none;
+    }
+
+    #message-handler {
+      top: 12px;
+      bottom: auto;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      text-align: left;
+    }
+
     .list-elements {
       grid-template-columns: 1fr;
     }
@@ -1108,9 +1732,12 @@
     .auth-switch-copy p {
       margin: 8px 0;
     }
-
-    .site-header {
-      align-items: flex-start;
-    }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+    }
+  }

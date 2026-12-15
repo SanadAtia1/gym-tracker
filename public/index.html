@@ -77,20 +77,29 @@
 
     <div id="app-view" class="hidden">
       <header class="site-header">
-        <div>
-          <h1>Personal Exercise Log</h1>
-          <span id="user-greeting"></span>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><img src="/images/weight.png" alt=""></span>
+          <div>
+            <h1>Personal Exercise Log</h1>
+            <span id="user-greeting"></span>
+          </div>
         </div>
         <div class="header-actions">
-          <button type="button" id="home-btn">Home</button>
-          <button type="button" id="progress-btn">Progress</button>
+          <nav class="view-switch" aria-label="Views">
+            <button type="button" id="home-btn" aria-current="page">Home</button>
+            <button type="button" id="progress-btn">Progress</button>
+          </nav>
           <button type="button" id="logout-btn">Sign out</button>
         </div>
       </header>
 
-      <div class="start-today-bar">
+      <section class="start-today-bar">
+        <div class="start-today-copy">
+          <h2>Ready to train?</h2>
+          <p>Resume today's session, or start the next day in your split.</p>
+        </div>
         <button type="button" id="start-today-btn">Start today's workout</button>
-      </div>
+      </section>
 
       <div id="workout-view" class="container">
         <div class="day-section">
