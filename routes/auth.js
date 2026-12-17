@@ -20,6 +20,13 @@ const {
     getAuthenticatedUser
 } = require('../lib/auth.js');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../lib/email.js');
+const {
+    demoSessionDurationMs,
+    maxLiveDemoAccounts,
+    countLiveDemoAccounts,
+    createDemoAccount,
+    deleteDemoAccount
+} = require('../lib/demo.js');
 
 const router = express.Router();
 const passwordLengthMessage = 'Password must be between 8 and 128 characters.';
@@ -32,7 +39,10 @@ router.post('/signup', async (req, res) => {
     const email = normalizeEmail(req.body.email);
     const password = stringValue(req.body.password);
 
-    if (!name || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // .invalid is a reserved domain that can never receive mail (demo accounts
+    // use it), so sending a verification email there would only bounce.
+    if (!name || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        email.endsWith('.invalid')) {
         return fail(res, 400, 'Enter a valid name and email address.');
     }
     if (!isValidPassword(password)) {
@@ -151,7 +161,7 @@ router.post('/resend-verification', async (req, res) => {
     const user = db.prepare(`
         SELECT user_id, name, email
         FROM users
-        WHERE email = ? AND email_verified_at IS NULL
+        WHERE email = ? AND email_verified_at IS NULL AND is_demo = 0
     `).get(normalizeEmail(req.body.email));
 
     let verificationUrl;
@@ -177,7 +187,7 @@ router.post('/forgot-password', async (req, res) => {
     const user = db.prepare(`
         SELECT user_id, name, email
         FROM users
-        WHERE email = ? AND email_verified_at IS NOT NULL
+        WHERE email = ? AND email_verified_at IS NOT NULL AND is_demo = 0
     `).get(normalizeEmail(req.body.email));
 
     let resetUrl;
@@ -245,8 +255,33 @@ router.post('/reset-password', async (req, res) => {
     });
 });
 
+// Start a fresh demo account with sample workouts and sign straight into it.
+router.post('/demo', (req, res) => {
+    if (countLiveDemoAccounts() >= maxLiveDemoAccounts) {
+        return fail(res, 503, 'The demo is busy right now. Please try again later.');
+    }
+
+    try {
+        const userId = createDemoAccount();
+        createAuthSession(userId, res, demoSessionDurationMs);
+        const user = db.prepare(`
+            SELECT user_id, name, email, split_days, is_demo FROM users WHERE user_id = ?
+        `).get(userId);
+        return res.status(201).json({ success: true, message: 'Welcome to the demo', user });
+    } catch (error) {
+        console.error('Error creating demo account:', error);
+        return fail(res, 500, 'Unable to start the demo.');
+    }
+});
+
 // Delete the server-side session as well as expiring the browser cookie.
+// A demo account can't be signed into again, so it is deleted outright.
 router.post('/logout', (req, res) => {
+    const user = getAuthenticatedUser(req);
+    if (user?.is_demo) {
+        deleteDemoAccount(user.user_id);
+    }
+
     const token = sessionTokenFrom(req);
     if (token) {
         db.prepare('DELETE FROM auth_sessions WHERE token_hash = ?')

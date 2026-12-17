@@ -56,7 +56,30 @@ function showVerificationHelp(email, verificationUrl) {
     showDevLink(devVerificationLink, verificationUrl);
 }
 
+// The auth view, opened on the signup form (used to leave the demo).
+export function showSignup() {
+    showAuth();
+    setAuthMode('signup');
+}
+
 byId('show-signup-btn').addEventListener('click', () => setAuthMode('signup'));
+
+const tryDemoButton = byId('try-demo-btn');
+tryDemoButton.addEventListener('click', async () => {
+    tryDemoButton.disabled = true;
+    tryDemoButton.textContent = 'Loading demo…';
+    try {
+        const data = await api('/auth/demo', { method: 'POST' });
+        if (!data.success) {
+            displayMsg(data.message, true);
+            return;
+        }
+        onSignedIn(data.user);
+    } finally {
+        tryDemoButton.disabled = false;
+        tryDemoButton.textContent = 'Try the demo';
+    }
+});
 byId('show-login-btn').addEventListener('click', () => setAuthMode(null));
 
 byId('show-forgot-password-btn').addEventListener('click', () => {

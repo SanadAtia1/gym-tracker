@@ -225,3 +225,22 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+.auth-switch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.auth-switch-panel .demo-btn {
+  color: var(--interactive-color);
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.auth-switch-panel .demo-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+

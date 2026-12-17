@@ -26,6 +26,9 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 
 ## Features
 
+**Try it without signing up**
+- **"Try the demo"** on the sign-in screen opens a private sample account with twelve weeks of training on a 4-day split, so the history, progress charts and heatmap have data from the first click. Each visitor gets their own account, so one visitor's edits never show up for another. A demo account can't be signed into with a password, is deleted when you sign out, and is purged after 24 hours. Creating them is rate-limited per IP and capped overall.
+
 **Training**
 - **Custom splits:** choose a split length from 1 to 14 days; it's saved to your account and follows you across devices.
 - **Per-day programming:** assign exercises to workout days with their own target sets and reps. The same lift can have different prescriptions on different days (for example, heavy squats on Day 1 and volume squats on Day 4).
@@ -85,6 +88,7 @@ lib/                   Server helpers
   auth.js              Password hashing, session cookies, one-time tokens, requireAuth
   email.js             Verification and password-reset emails (Resend, or logged in dev)
   queries.js           Ownership checks and SQL shared between routes
+  demo.js              Seeded, throwaway demo accounts
   validation.js        Input parsing and the { success, message } error helper
   rate-limits.js, config.js, purge.js
 routes/                One router per area: auth, exercises (split), sessions (+ logs), progress
@@ -124,7 +128,8 @@ users ──┬── auth_sessions
 | POST | `/auth/signup` | Create an unverified account and send a verification email |
 | GET | `/auth/verify?token=` | Consume the verification link and sign in |
 | POST | `/auth/login` | Sign in (verified accounts only) |
-| POST | `/auth/logout` | Delete the server-side session |
+| POST | `/auth/demo` | Create a seeded demo account and sign in to it |
+| POST | `/auth/logout` | Delete the server-side session (and the account, if it's a demo) |
 | GET | `/auth/me` | Restore the signed-in user from the cookie |
 | POST | `/auth/resend-verification` | Send a fresh verification link |
 | POST | `/auth/forgot-password` | Send a password reset link |

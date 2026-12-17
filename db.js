@@ -40,6 +40,14 @@ function migrateDayTargets() {
     }
 }
 
+// Demo accounts (lib/demo.js) are flagged so they can be purged and kept out
+// of password recovery.
+function migrateDemoFlag() {
+    if (!columnNames('users').has('is_demo')) {
+        db.exec('ALTER TABLE users ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0');
+    }
+}
+
 function migrateSessionNotes() {
     const sessionColumns = columnNames('sessions');
     if (!sessionColumns.has('notes')) {
@@ -80,6 +88,7 @@ try {
     db.exec(schema);
     migrateDayTargets();
     migrateSessionNotes();
+    migrateDemoFlag();
     migrateUniqueSessionDates();
     console.log('Schema executed successfully.');
 } catch (error) {

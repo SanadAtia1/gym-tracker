@@ -70,8 +70,11 @@
         <div class="auth-switch-panel">
           <div class="auth-switch-copy login-prompt">
             <h2>New here?</h2>
-            <p>Create an account to keep your workouts personal.</p>
-            <button type="button" id="show-signup-btn">Sign up</button>
+            <p>Create an account, or look around a sample one with twelve weeks of training.</p>
+            <div class="auth-switch-actions">
+              <button type="button" id="show-signup-btn">Sign up</button>
+              <button type="button" id="try-demo-btn" class="demo-btn">Try the demo</button>
+            </div>
           </div>
           <div class="auth-switch-copy signup-prompt">
             <h2>Welcome back!</h2>
@@ -100,6 +103,11 @@
           <button type="button" id="logout-btn">Sign out</button>
         </div>
       </header>
+
+      <section id="demo-banner" class="demo-banner hidden" aria-label="Demo account">
+        <p><strong>You're in a demo account.</strong> Edit anything you like. It's deleted when you sign out or after 24 hours.</p>
+        <button type="button" id="demo-signup-btn">Create your own account</button>
+      </section>
 
       <section class="start-today-bar">
         <div class="start-today-copy">
