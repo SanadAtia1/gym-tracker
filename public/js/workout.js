@@ -142,6 +142,9 @@ document.getElementById('start-today-btn').addEventListener('click', async () =>
 
     removeCreateSessionButton();
     displayMsg(data.message, false);
+    // On phones the floating button gets out of the way once a workout is
+    // under way. Home brings it back, and a reload starts without the class.
+    document.getElementById('app-view').classList.add('workout-started');
 
     // Everything is logged already: show today's session in history instead.
     if (data.complete) {

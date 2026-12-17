@@ -25,6 +25,7 @@ function showApp(user) {
 }
 
 function goHome() {
+    appView.classList.remove('workout-started');
     showWorkoutView();
     resetWorkoutCards();
     resetSplitCard();

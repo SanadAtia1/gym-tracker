@@ -101,6 +101,11 @@
     transform: none;
   }
 
+  /* Hidden once a workout is started; Home or a reload brings it back. */
+  .workout-started .start-today-bar {
+    display: none;
+  }
+
   #message-handler {
     top: 12px;
     bottom: auto;

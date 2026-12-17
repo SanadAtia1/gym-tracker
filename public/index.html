@@ -202,8 +202,20 @@
       </div>
 
       <section id="rest-timer" class="rest-timer hidden" aria-label="Rest timer">
+        <button type="button" id="rest-timer-compact" class="rest-timer-compact" aria-label="Expand rest timer">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="rest-ring-track" cx="24" cy="24" r="21"></circle>
+            <circle class="rest-ring-fill" id="rest-timer-ring" cx="24" cy="24" r="21" pathLength="100"></circle>
+          </svg>
+          <span class="rest-timer-compact-time" id="rest-timer-compact-time">0:00</span>
+        </button>
         <div class="rest-timer-main">
-          <span class="rest-timer-label" id="rest-timer-label">Rest</span>
+          <span class="rest-timer-heading">
+            <button type="button" id="rest-timer-minimize" class="rest-timer-minimize" aria-label="Minimize rest timer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <span class="rest-timer-label" id="rest-timer-label">Rest</span>
+          </span>
           <span class="rest-timer-time" id="rest-timer-time" role="timer" aria-live="off">0:00</span>
         </div>
         <div class="rest-timer-progress" aria-hidden="true"><span id="rest-timer-bar"></span></div>

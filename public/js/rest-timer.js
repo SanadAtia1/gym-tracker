@@ -6,8 +6,12 @@ const timerLabel = document.getElementById('rest-timer-label');
 const timerTime = document.getElementById('rest-timer-time');
 const timerBar = document.getElementById('rest-timer-bar');
 const timerDuration = document.getElementById('rest-timer-duration');
+const compactButton = document.getElementById('rest-timer-compact');
+const compactTime = document.getElementById('rest-timer-compact-time');
+const compactRing = document.getElementById('rest-timer-ring');
 const storageKeys = {
     defaultSeconds: 'gymRestDefaultSeconds',
+    compact: 'gymRestCompact',
     endAt: 'gymRestEndAt',
     totalMs: 'gymRestTotalMs'
 };
@@ -23,6 +27,21 @@ const timer = {
 function defaultRestSeconds() {
     const saved = Number(localStorage.getItem(storageKeys.defaultSeconds));
     return Number.isInteger(saved) && saved > 0 ? saved : 90;
+}
+
+// Compact mode shrinks the panel to a ring in the corner. The last choice is
+// remembered; with none yet, phones start compact and wider screens don't.
+function prefersCompact() {
+    const saved = localStorage.getItem(storageKeys.compact);
+    if (saved !== null) {
+        return saved === '1';
+    }
+    return window.matchMedia('(max-width: 700px)').matches;
+}
+
+function setCompact(compact) {
+    localStorage.setItem(storageKeys.compact, compact ? '1' : '0');
+    timerEl.classList.toggle('compact', compact);
 }
 
 function formatClock(totalSeconds) {
@@ -87,14 +106,18 @@ function render() {
         return;
     }
     const clock = formatClock(remainingMs / 1000);
+    const percent = Math.min(100, (remainingMs / timer.totalMs) * 100);
     timerTime.textContent = clock;
-    timerBar.style.width = `${Math.min(100, (remainingMs / timer.totalMs) * 100)}%`;
+    compactTime.textContent = clock;
+    timerBar.style.width = `${percent}%`;
+    compactRing.style.strokeDashoffset = String(100 - percent);
     document.title = `(${clock}) ${baseTitle}`;
 }
 
 function run() {
     clearHandles();
     timerEl.classList.remove('hidden', 'done');
+    timerEl.classList.toggle('compact', prefersCompact());
     timerLabel.textContent = 'Rest';
     render();
     timer.intervalId = setInterval(render, 250);
@@ -132,7 +155,9 @@ function finish() {
     timerEl.classList.add('done');
     timerLabel.textContent = 'Rest over, next set';
     timerTime.textContent = '0:00';
+    compactTime.textContent = 'Go';
     timerBar.style.width = '0%';
+    compactRing.style.strokeDashoffset = '0';
     document.title = baseTitle;
     playBeep();
     if (navigator.vibrate) {
@@ -172,3 +197,5 @@ document.getElementById('rest-timer-btn').addEventListener('click', () => startR
 document.getElementById('rest-timer-minus').addEventListener('click', () => adjust(-15));
 document.getElementById('rest-timer-plus').addEventListener('click', () => adjust(15));
 document.getElementById('rest-timer-done').addEventListener('click', stopRestTimer);
+compactButton.addEventListener('click', () => setCompact(false));
+document.getElementById('rest-timer-minimize').addEventListener('click', () => setCompact(true));

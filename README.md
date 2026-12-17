@@ -7,9 +7,20 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 
 ## Screenshots
 
-| Workout day | Logging a session | Manage split |
-|---|---|---|
-| ![Workout day](docs/day-view.png) | ![Logging](docs/logging.png) | ![Manage split](docs/split.png) |
+| Home | Progress |
+|---|---|
+| ![Home view: the Start today's workout banner, the workout day and session history cards, and the Manage split panel open](docs/homepage.png) | ![Progress view: max weight chart for incline dumbbell bench press](docs/progress.png) |
+
+<table>
+  <tr>
+    <th>On a phone</th>
+    <th>Sign up</th>
+  </tr>
+  <tr>
+    <td width="32%"><img src="docs/mobile.png" alt="Home view on a phone, with the Start today's workout button docked at the bottom"></td>
+    <td><img src="docs/signup.png" alt="The create-account card, with a panel to switch back to sign-in"></td>
+  </tr>
+</table>
 
 ---
 
@@ -18,17 +29,23 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 **Training**
 - **Custom splits:** choose a split length from 1 to 14 days; it's saved to your account and follows you across devices.
 - **Per-day programming:** assign exercises to workout days with their own target sets and reps. The same lift can have different prescriptions on different days (for example, heavy squats on Day 1 and volume squats on Day 4).
-- **Session logging:** start a session for the day, then log weight and reps for each exercise. Logs can be edited or deleted.
+- **One-tap start:** "Start today's workout" resumes today's session if there is one, or starts the next day in your split after your last workout. If today is already fully logged, it opens that session instead. You can still pick any day by hand, for example to skip one.
+- **Multi-set logging:** each lift opens a row per target set, prefilled with your last weight and the target reps. Adjust a row, use "Add set" (it copies the last row), then "Log sets" saves all of them in one go. One session per date.
 - **Last performance at a glance:** each exercise shows your most recent logged weight and reps, even if you last did it on a different split day.
-- **Calendar lookup:** pull up any past date to review what you did.
-- **Rest timer:** tick a set's ✓ as you finish it and the rest timer starts, while the sets are still logged together with "Log sets". Ticked sets are saved in the browser, so a reload doesn't lose them. The timer has ±15s controls, a Done button that closes it, and a default length you choose. It counts to a fixed end time, so it stays accurate when your phone locks, and it picks up again after a reload. It beeps and vibrates when rest is over, then closes itself after 5 seconds.
+- **Session notes:** attach an optional note to any session, such as cues, how it felt, or what to change next time.
+- **Session history:** pull up any past date to see what you did. Open a lift to edit or remove single sets, or delete it from the session. "Continue workout" picks up the lifts not logged yet, and an empty session can be started or deleted.
+- **Progress charts:** chart any lift over time by max weight, volume (weight × reps), or estimated 1RM (Epley formula).
+- **Consistency heatmap:** a calendar of the year where each training day is shaded by how many sets you logged. Click a day to open that session, and step between years with the arrows.
+- **Rest timer:** tick a set's ✓ as you finish it and the rest timer starts, while the sets are still logged together with "Log sets". You can also start it from the header. Sets you've typed or ticked are saved in the browser, so a reload doesn't lose them. The timer has ±15s controls, a Done button that closes it, and a default length you choose. It counts to a fixed end time, so it stays accurate when your phone locks, and it picks up again after a reload. It beeps and vibrates when rest is over, then closes itself after 5 seconds.
 - **History-safe edits:** removing an exercise from a day only detaches it; your logged history is preserved. Sessions that contain logs can't be deleted by accident. An exercise that is on no day and has no logs is cleaned up automatically.
 
 **Frontend**
 - Built with plain HTML, CSS, and JavaScript, with DOM rendering and `fetch` calls to the REST API and no frontend framework or build step.
-- Single-page flow with an animated sign-in / sign-up card, plus in-page password-recovery and reset-password views.
+- Single-page flow with Home and Progress views, an animated sign-in / sign-up card, and in-page password-recovery and reset-password views.
+- Progress charts and the heatmap are drawn with hand-built SVG and DOM, with no charting library.
 - Inline editing and delete confirmations for exercises and logs, so you never leave the page mid-workout.
-- Dark, responsive layout (CSS Grid and Flexbox) with a dedicated mobile breakpoint, so it works at the gym on a phone.
+- Dark, responsive layout (CSS Grid and Flexbox) with a dedicated mobile breakpoint, so it works at the gym on a phone. On small screens the "Start today's workout" button docks to the bottom of the screen.
+- Respects the operating system's reduced-motion setting.
 - Accessible touches: labeled form controls and an `aria-live` region for status and error notifications.
 - Session dates use the browser's local calendar date, so late-night workouts aren't shifted by UTC.
 
@@ -42,6 +59,7 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 - Generic responses on login, resend, and forgot-password so the API doesn't reveal which emails have accounts.
 - Every query is scoped to the signed-in user, so one user can't read or modify another's data by guessing IDs.
 - Production config is validated at startup; the server refuses to boot with missing email or URL settings.
+- An hourly cleanup removes expired sessions and tokens, and unverified accounts older than 7 days, so an abandoned signup doesn't hold an email address forever.
 
 ---
 
@@ -91,9 +109,9 @@ users ──┬── auth_sessions
 
 - `exercises` is a user's personal lift library.
 - `junction` is the many-to-many link between workout days and exercises, and stores the per-day sets/reps targets.
-- `sessions` is one workout on one date; `logs` are the individual weight/reps entries inside it.
-- All child tables use `ON DELETE CASCADE`, and `CHECK` / `UNIQUE` constraints enforce valid data at the database level.
-- `db.js` includes a small migration that moved set/rep targets from `exercises` onto `junction`, so existing databases upgrade in place on startup.
+- `sessions` is one workout on one date, with an optional note; `logs` are the individual weight/reps entries inside it. A unique index allows only one session per user per date.
+- All child tables use `ON DELETE CASCADE`, and `CHECK` / `UNIQUE` constraints enforce valid data at the database level. Indexes cover the lookups that run on nearly every request.
+- `db.js` runs small in-place migrations on startup: it moves set/rep targets from `exercises` onto `junction`, adds the `notes` column, and adds the one-session-per-date index. If a database already has duplicate dates, it reports them instead of merging them.
 
 ---
 
