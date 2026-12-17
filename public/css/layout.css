@@ -1,0 +1,410 @@
+/* ------------------------------------------------------------------ */
+/* App shell: header + view switch                                    */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px max(20px, calc((100% - 1100px) / 2));
+  background: rgb(23 23 23 / 72%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+  animation: header-in 500ms var(--ease-out) backwards;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--interactive-color);
+  box-shadow: 0 8px 22px var(--accent-glow);
+}
+
+.brand-mark img {
+  width: 22px;
+  height: 22px;
+}
+
+.site-header h1 {
+  color: var(--text-color);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+#user-greeting {
+  display: block;
+  margin-top: 2px;
+  color: var(--description-color);
+  font-size: 0.85rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Segmented control: the yellow pill slides between views, echoing the
+   sliding panel on the sign-in card. */
+.view-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.view-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--interactive-color);
+  box-shadow: 0 6px 18px var(--accent-glow);
+  transition: transform 450ms ease;
+}
+
+.view-switch.progress-active::before {
+  transform: translateX(100%);
+}
+
+.view-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 96px;
+  padding: 8px 18px;
+  color: var(--description-color);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+.view-switch button:hover {
+  color: var(--text-color);
+  transform: none;
+}
+
+.view-switch button[aria-current="page"] {
+  color: var(--primary-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* Toast                                                              */
+/* ------------------------------------------------------------------ */
+
+#message-handler {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 48px));
+  padding: 14px 16px;
+  color: var(--text-color);
+  background-color: rgb(36 36 36 / 88%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #3a3a3a;
+  border-left: 4px solid var(--interactive-color);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: notification-in 260ms var(--ease-out);
+}
+
+#message-handler.error {
+  border-left-color: var(--danger);
+}
+
+#message-handler:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: start today                                                  */
+/* ------------------------------------------------------------------ */
+
+.start-today-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+  width: calc(100% - 40px);
+  max-width: 1100px;
+  margin: 28px auto 0;
+  padding: 26px 32px;
+  overflow: hidden;
+  color: var(--primary-color);
+  background: linear-gradient(120deg, #FFDB58 0%, #ffe27a 55%, #f5cc3d 100%);
+  border-radius: var(--radius-card);
+  box-shadow: 0 24px 60px rgb(255 219 88 / 12%), 0 12px 30px rgb(0 0 0 / 35%);
+  animation: rise-in 600ms var(--ease-out) 60ms backwards;
+}
+
+/* Soft rings give the banner some depth without imagery. */
+.start-today-bar::before,
+.start-today-bar::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgb(23 23 23 / 8%);
+  pointer-events: none;
+}
+
+.start-today-bar::before {
+  width: 260px;
+  height: 260px;
+  right: 120px;
+  top: -170px;
+}
+
+.start-today-bar::after {
+  width: 180px;
+  height: 180px;
+  right: -50px;
+  bottom: -110px;
+}
+
+.start-today-copy {
+  position: relative;
+}
+
+.start-today-copy h2 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+.start-today-copy p {
+  margin: 0;
+  color: rgb(23 23 23 / 72%);
+  line-height: 1.45;
+}
+
+#start-today-btn {
+  position: relative;
+  flex: none;
+  padding: 12px 26px;
+  color: var(--interactive-color);
+  background: var(--primary-color);
+  border: 2px solid var(--primary-color);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 25%);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease;
+}
+
+#start-today-btn:hover {
+  transform: translateY(-2px);
+  background: #000;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 32%);
+}
+
+#start-today-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                             */
+/* ------------------------------------------------------------------ */
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "day session"
+    "exercise exercise";
+  align-content: start;
+  align-items: start;
+  width: calc(100% - 40px);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+  gap: 24px;
+}
+
+.progress-container {
+  width: calc(100% - 40px);
+  max-width: 1100px;
+  margin: 28px auto 48px;
+  display: grid;
+  gap: 24px;
+}
+
+.day-section {
+  grid-area: day;
+}
+
+.session-section {
+  grid-area: session;
+}
+
+.container > .exercise-section {
+  grid-area: exercise;
+  justify-self: center;
+  width: calc(50% - 12px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards                                                              */
+/* ------------------------------------------------------------------ */
+
+.day-section, .exercise-section, .session-section, .progress-section {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 34px 36px;
+  background: linear-gradient(180deg, #252525 0%, #202020 100%);
+  border: 1px solid #323232;
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 4%),
+    0 24px 60px rgb(0 0 0 / 32%);
+  list-style: none;
+  animation: rise-in 600ms var(--ease-out) backwards;
+  transition: border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.day-section, .session-section {
+  min-height: 240px;
+}
+
+/* Thin accent highlight on the top edge of each card. */
+.day-section::before, .exercise-section::before,
+.session-section::before, .progress-section::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 28px;
+  right: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 219 88 / 45%), transparent);
+  opacity: 0.6;
+  transition: opacity 300ms ease;
+}
+
+.day-section:hover, .exercise-section:hover,
+.session-section:hover, .progress-section:hover {
+  border-color: #3a3a3a;
+}
+
+.day-section:hover::before, .exercise-section:hover::before,
+.session-section:hover::before, .progress-section:hover::before {
+  opacity: 1;
+}
+
+.day-section { animation-delay: 120ms; }
+.session-section { animation-delay: 190ms; }
+.container > .exercise-section { animation-delay: 260ms; }
+.progress-section:nth-child(1) { animation-delay: 60ms; }
+.progress-section:nth-child(2) { animation-delay: 140ms; }
+
+#day-header, #exercise-header, #session-header,
+#progress-header, #consistency-header {
+  margin: 0 0 6px;
+  color: var(--interactive-color);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.progress-copy {
+  color: var(--description-color);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+/* Manage split: collapsible card with a rotating chevron. */
+.exercise-section:not([open]) {
+  padding: 20px 28px;
+}
+
+#exercise-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+#exercise-header::-webkit-details-marker {
+  display: none;
+}
+
+#exercise-header::after,
+.session-exercise-details > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px 12px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 300ms var(--ease-out), margin 300ms var(--ease-out);
+}
+
+.exercise-section[open] > #exercise-header::after,
+.session-exercise-details[open] > summary::after {
+  margin-bottom: -4px;
+  transform: rotate(-135deg);
+}
+
+.exercise-section[open] #exercise-header {
+  margin-bottom: 8px;
+}
+
+.exercise-section[open] .exercise-panel-content {
+  animation: reveal 320ms var(--ease-out) backwards;
+}
+
+.exercise-subheader {
+  margin: 26px 0 10px;
+  color: var(--interactive-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exercise-subheader:first-child {
+  margin-top: 14px;
+}

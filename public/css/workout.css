@@ -1,0 +1,405 @@
+/* ------------------------------------------------------------------ */
+/* Lists and rows                                                     */
+/* ------------------------------------------------------------------ */
+
+.exercise-list, .sess-log-list {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 14px 0 0;
+  padding-left: 0;
+}
+
+.exercise-list:empty, .sess-log-list:empty {
+  display: none;
+}
+
+.list-elements {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  background: var(--surface-row);
+  border: 1px solid #2e2e2e;
+  border-radius: var(--radius-row);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.list-elements:hover {
+  border-color: #3a3a3a;
+  background: #212121;
+}
+
+.list-elements > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+/* A row in the day card that just got logged (its edit controls are gone). */
+.exercise-list > .list-elements:not(:has(.exercise-actions)) {
+  border-color: rgb(255 219 88 / 35%);
+  background: linear-gradient(90deg, rgb(255 219 88 / 8%), var(--surface-row) 70%);
+  animation: logged-pop 600ms var(--ease-out) backwards;
+}
+
+.exercise-list > .list-elements:not(:has(.exercise-actions)) > span:first-child::before {
+  content: '✓';
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  color: var(--primary-color);
+  background: var(--interactive-color);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  vertical-align: 1px;
+  animation: check-in 400ms var(--ease-spring) 120ms backwards;
+}
+
+.exercise-actions, .list-divs {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exercise-actions button, .list-divs button,
+.remove-confirmation button {
+  margin: 0;
+  padding: 6px 16px;
+}
+
+.remove-confirmation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  animation: reveal 220ms var(--ease-out) backwards;
+}
+
+.remove-confirmation > span {
+  color: var(--description-color);
+  font-size: 0.9rem;
+}
+
+.edit-exercise-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 1 / -1;
+  margin-left: 0;
+  animation: reveal 220ms var(--ease-out) backwards;
+}
+
+.edit-exercise-controls button {
+  margin: 0;
+  padding: 6px 16px;
+}
+
+.edit-exercise-name {
+  width: 150px;
+}
+
+.edit-exercise-sets, .edit-exercise-reps {
+  width: 70px;
+}
+
+/* Expandable exercise cards (logging + history). */
+.session-exercise-item {
+  list-style: none;
+  margin-bottom: 8px;
+  background: var(--surface-row);
+  border: 1px solid #2e2e2e;
+  border-radius: var(--radius-row);
+  transition: border-color 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+}
+
+.session-exercise-item:hover {
+  border-color: #3a3a3a;
+}
+
+.session-exercise-item:has(> details[open]) {
+  background: #202020;
+  border-color: rgb(255 219 88 / 35%);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 25%);
+}
+
+.session-exercise-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  color: var(--text-color);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color 200ms ease;
+}
+
+.session-exercise-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.session-exercise-details > summary::after {
+  color: var(--description-color);
+}
+
+.session-exercise-details > summary:hover,
+.session-exercise-details > summary:hover::after,
+.session-exercise-details[open] > summary::after {
+  color: var(--interactive-color);
+}
+
+.session-exercise-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.session-exercise-summary-title {
+  color: inherit;
+}
+
+.session-exercise-summary-previous {
+  color: var(--description-color);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.session-exercise-body {
+  margin: 0 10px 10px;
+  padding: 14px;
+  background: #191919;
+  border: 1px solid #2f2f2f;
+  border-radius: 10px;
+}
+
+.session-exercise-details[open] > .session-exercise-body {
+  animation: reveal 280ms var(--ease-out) backwards;
+}
+
+/* Rows animate in as they are rendered, with a short stagger. */
+.exercise-list > li,
+.sess-log-list > li,
+.sess-log-list > button {
+  animation: row-in 380ms var(--ease-out) backwards;
+}
+
+.exercise-list > :nth-child(2), .sess-log-list > :nth-child(2) { animation-delay: 40ms; }
+.exercise-list > :nth-child(3), .sess-log-list > :nth-child(3) { animation-delay: 80ms; }
+.exercise-list > :nth-child(4), .sess-log-list > :nth-child(4) { animation-delay: 120ms; }
+.exercise-list > :nth-child(5), .sess-log-list > :nth-child(5) { animation-delay: 160ms; }
+.exercise-list > :nth-child(6), .sess-log-list > :nth-child(6) { animation-delay: 200ms; }
+.exercise-list > :nth-child(7), .sess-log-list > :nth-child(7) { animation-delay: 240ms; }
+.exercise-list > :nth-child(n+8), .sess-log-list > :nth-child(n+8) { animation-delay: 280ms; }
+
+/* Set entry grids */
+.multi-set-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.set-rows,
+.session-set-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.set-rows-header,
+.set-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-set-edit-header,
+.session-set-edit-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-row, .session-set-edit-row {
+  animation: row-in 260ms var(--ease-out) backwards;
+}
+
+.set-rows-header,
+.session-set-edit-header {
+  color: var(--description-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 2px;
+}
+
+.set-row {
+  min-width: 0;
+}
+
+.set-row .new-weight-input,
+.set-row .new-reps-input,
+.session-set-edit-row .updated-weight-input,
+.session-set-edit-row .updated-reps-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+/* Per-set "done" tick: outline when pending, filled accent when done. */
+:where(#app-view) .set-row .set-done-btn {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--description-color);
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out), transform 160ms var(--ease-spring);
+}
+
+:where(#app-view) .set-row.set-done .set-done-btn {
+  background: var(--interactive-color);
+  border-color: var(--interactive-color);
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+:where(#app-view) .set-row:not(.set-done) .set-done-btn:hover {
+  color: var(--interactive-color);
+  border-color: var(--interactive-color);
+}
+
+:where(#app-view) .set-row .set-done-btn:active {
+  transform: scale(0.9);
+}
+
+.set-row.set-done :is(.set-label, .new-weight-input, .new-reps-input) {
+  opacity: 0.55;
+}
+
+.set-label {
+  color: var(--description-color);
+  min-width: 0;
+}
+
+.set-row .set-label,
+.session-set-edit-row .set-label {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.session-set-edit-row #remove-set-btn {
+  margin: 0;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.multi-set-actions,
+.session-exercise-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.multi-set-actions button,
+.session-exercise-actions button {
+  flex: 1 1 0;
+  margin: 0;
+  text-align: center;
+}
+
+/* Session notes */
+#session-notes-slot:empty {
+  display: none;
+}
+
+.session-notes-item {
+  list-style: none;
+  grid-column: 1 / -1;
+  padding: 0 0 6px;
+}
+
+.session-notes-details {
+  margin: 8px 0 0;
+}
+
+.session-notes-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  color: var(--description-color);
+  background: var(--surface-inset);
+  border: 1px dashed #3a3a3a;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  overflow-wrap: anywhere;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.session-notes-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.session-notes-details > summary::before {
+  content: '✎';
+  color: var(--interactive-color);
+}
+
+.session-notes-details > summary:hover,
+.session-notes-details[open] > summary {
+  color: var(--text-color);
+  border-color: var(--interactive-color);
+}
+
+.session-notes-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  animation: reveal 260ms var(--ease-out) backwards;
+}
+
+.session-notes-textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.session-notes-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-notes-actions button {
+  margin: 0;
+}

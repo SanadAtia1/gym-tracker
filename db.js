@@ -47,6 +47,31 @@ function migrateSessionNotes() {
     }
 }
 
+// One workout session per user per date. The app already checks this, but the
+// unique index makes the database itself refuse duplicates. Older databases
+// may already contain duplicates; those are reported, not merged, because
+// choosing which session's logs to keep is a decision for a person.
+function migrateUniqueSessionDates() {
+    const duplicates = db.prepare(`
+        SELECT userRef, date, COUNT(*) AS count
+        FROM sessions
+        GROUP BY userRef, date
+        HAVING COUNT(*) > 1
+    `).all();
+
+    if (duplicates.length > 0) {
+        console.warn(
+            'Skipping UNIQUE(userRef, date) on sessions: duplicate sessions exist.',
+            duplicates
+        );
+        db.exec('CREATE INDEX IF NOT EXISTS idx_sessions_user_date_lookup ON sessions (userRef, date)');
+        return;
+    }
+
+    db.exec('DROP INDEX IF EXISTS idx_sessions_user_date_lookup');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_user_date ON sessions (userRef, date)');
+}
+
 try {
     db.pragma('foreign_keys = ON');
     db.pragma('journal_mode = WAL');
@@ -55,6 +80,7 @@ try {
     db.exec(schema);
     migrateDayTargets();
     migrateSessionNotes();
+    migrateUniqueSessionDates();
     console.log('Schema executed successfully.');
 } catch (error) {
     console.error('Error executing schema:', error);

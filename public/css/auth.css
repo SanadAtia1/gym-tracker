@@ -1,0 +1,227 @@
+/* ------------------------------------------------------------------ */
+/* Auth                                                               */
+/* ------------------------------------------------------------------ */
+
+.auth-view {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.auth-card {
+  position: relative;
+  width: min(900px, 100%);
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--accent-color);
+  border: 1px solid #343434;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 40%);
+  animation: rise-in 600ms var(--ease-out) backwards;
+}
+
+.auth-forms {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-form {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 56px;
+  box-sizing: border-box;
+  transition: transform 450ms ease, opacity 300ms ease;
+}
+
+.auth-form h1 {
+  color: var(--interactive-color);
+  margin: 0;
+}
+
+.auth-form p {
+  color: var(--description-color);
+  margin: 0 0 14px;
+}
+
+.auth-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--text-color);
+  background: #191919;
+  border: 1px solid #3b3b3b;
+  border-radius: 7px;
+}
+
+.auth-form input:focus {
+  outline: 2px solid var(--interactive-color);
+  outline-offset: 1px;
+}
+
+.auth-form button, .auth-switch-panel button {
+  padding: 11px 24px;
+  border: 2px solid var(--interactive-color);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.auth-form button {
+  margin-top: 14px;
+  color: var(--primary-color);
+  background: var(--interactive-color);
+}
+
+.auth-form .auth-text-button {
+  width: fit-content;
+  margin: 2px 0 0 auto;
+  padding: 2px;
+  color: var(--description-color);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-weight: 500;
+}
+
+.auth-form .auth-text-button:hover {
+  color: var(--interactive-color);
+}
+
+#dev-reset-link {
+  color: var(--interactive-color);
+  text-align: center;
+}
+
+.verification-help {
+  margin-top: 12px;
+  padding: 12px;
+  background: #191919;
+  border: 1px solid #3b3b3b;
+  border-radius: 8px;
+}
+
+.verification-help p {
+  margin: 0 0 8px;
+}
+
+.verification-help a {
+  display: inline-block;
+  color: var(--interactive-color);
+  margin-bottom: 8px;
+}
+
+.verification-help button {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 12px;
+}
+
+.login-form {
+  left: 0;
+}
+
+.signup-form {
+  left: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.recovery-form, .reset-form {
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-card.signup-mode .login-form {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(100%);
+}
+
+.auth-card.signup-mode .signup-form {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.auth-card.recovery-mode .login-form,
+.auth-card.reset-mode .login-form {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-20px);
+}
+
+.auth-card.recovery-mode .recovery-form,
+.auth-card.reset-mode .reset-form {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.auth-switch-panel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 50%;
+  height: 100%;
+  color: var(--primary-color);
+  background: var(--interactive-color);
+  transition: transform 450ms ease;
+}
+
+.auth-card.signup-mode .auth-switch-panel {
+  transform: translateX(-100%);
+}
+
+.auth-switch-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  text-align: center;
+  box-sizing: border-box;
+  transition: opacity 220ms ease;
+}
+
+.auth-switch-copy h2 {
+  margin-bottom: 8px;
+  font-size: 2rem;
+}
+
+.auth-switch-copy p {
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+.auth-switch-panel button {
+  color: var(--primary-color);
+  background: transparent;
+  border-color: var(--primary-color);
+}
+
+.signup-prompt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-card.signup-mode .login-prompt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-card.signup-mode .signup-prompt {
+  opacity: 1;
+  pointer-events: auto;
+}

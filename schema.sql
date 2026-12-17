@@ -66,3 +66,13 @@ CREATE TABLE IF NOT EXISTS logs (
     FOREIGN KEY (sessionRef) REFERENCES sessions(session_id) ON DELETE CASCADE,
     FOREIGN KEY (exerciseRef) REFERENCES exercises(exercise_id) ON DELETE CASCADE
 );
+
+-- Lookups that run on nearly every request. Without these, the "Previous"
+-- performance query and session lookups scan whole tables.
+CREATE INDEX IF NOT EXISTS idx_logs_session ON logs (sessionRef);
+CREATE INDEX IF NOT EXISTS idx_logs_exercise ON logs (exerciseRef);
+CREATE INDEX IF NOT EXISTS idx_junction_exercise ON junction (exerciseRef);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions (userRef);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_expiry ON auth_sessions (expires_at);
+-- The one-session-per-date rule, idx_sessions_user_date, is added by
+-- db.js so that older databases with duplicate dates can be checked first.

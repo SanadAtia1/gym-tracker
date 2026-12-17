@@ -21,7 +21,8 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 - **Session logging:** start a session for the day, then log weight and reps for each exercise. Logs can be edited or deleted.
 - **Last performance at a glance:** each exercise shows your most recent logged weight and reps, even if you last did it on a different split day.
 - **Calendar lookup:** pull up any past date to review what you did.
-- **History-safe edits:** removing an exercise from a day only detaches it; your logged history is preserved. Sessions that contain logs can't be deleted by accident.
+- **Rest timer:** tick a set's ✓ as you finish it and the rest timer starts, while the sets are still logged together with "Log sets". Ticked sets are saved in the browser, so a reload doesn't lose them. The timer has ±15s controls, a Done button that closes it, and a default length you choose. It counts to a fixed end time, so it stays accurate when your phone locks, and it picks up again after a reload. It beeps and vibrates when rest is over, then closes itself after 5 seconds.
+- **History-safe edits:** removing an exercise from a day only detaches it; your logged history is preserved. Sessions that contain logs can't be deleted by accident. An exercise that is on no day and has no logs is cleaned up automatically.
 
 **Frontend**
 - Built with plain HTML, CSS, and JavaScript, with DOM rendering and `fetch` calls to the REST API and no frontend framework or build step.
@@ -54,6 +55,26 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 | Rate limiting | `express-rate-limit` |
 | Config | `dotenv` |
 | Frontend | Vanilla HTML, CSS, and JavaScript (no framework), served statically from `public/` |
+
+---
+
+## Project Layout
+
+```
+app.js                 Express setup: middleware, rate limits, mounts the routers
+db.js, schema.sql      SQLite connection, schema and in-place migrations
+lib/                   Server helpers
+  auth.js              Password hashing, session cookies, one-time tokens, requireAuth
+  email.js             Verification and password-reset emails (Resend, or logged in dev)
+  queries.js           Ownership checks and SQL shared between routes
+  validation.js        Input parsing and the { success, message } error helper
+  rate-limits.js, config.js, purge.js
+routes/                One router per area: auth, exercises (split), sessions (+ logs), progress
+public/
+  index.html
+  css/                 One file per UI section; responsive.css must load after the others
+  js/                  ES modules, no build step; main.js is the entry point
+```
 
 ---
 
@@ -93,6 +114,8 @@ users ──┬── auth_sessions
 
 **App (requires sign-in):**
 
+Every response has the form `{ success, message, ...data }`, and errors use a matching HTTP status (400 invalid input, 404 not found or not yours, 409 conflict).
+
 | Method | Route | Purpose |
 |---|---|---|
 | PATCH | `/users/me/split` | Update split length |
@@ -100,13 +123,18 @@ users ──┬── auth_sessions
 | POST | `/exercises` | Create or reuse an exercise and assign it to a day |
 | PATCH | `/exercises/:id` | Rename an exercise or update a day's targets |
 | DELETE | `/days/:day/exercises/:id` | Remove an exercise from a day (history kept) |
-| POST | `/sessions` | Start a workout session for a date |
+| POST | `/sessions` | Start a session for a chosen day (lets you skip ahead in the split) |
+| POST | `/sessions/start-today` | Resume today's session, or start the next day in the split |
+| PATCH | `/sessions/:id/notes` | Save or clear a session note |
 | GET | `/sessions/:date` | Session and logs for a date |
 | GET | `/sessions/:id/day/:day` | Exercises not yet logged in a session |
 | DELETE | `/sessions/:id` | Delete an empty session |
-| POST | `/logs` | Log weight and reps |
+| POST | `/logs/batch` | Log one or more sets for an exercise in one transaction |
 | PATCH | `/logs/:id` | Edit a log |
 | DELETE | `/logs/:id` | Delete a log |
+| GET | `/progress/exercises` | Exercises that have logged sets |
+| GET | `/progress/exercises/:id` | Per-session max weight, volume, and estimated 1RM |
+| GET | `/progress/consistency?year=` | Training days for the heatmap |
 
 ---
 

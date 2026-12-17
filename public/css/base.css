@@ -1,0 +1,151 @@
+:root {
+  --primary-color: #171717;
+  --accent-color: #222222;
+  --border-color: #282828;
+  --text-color: #e5e5e5;
+  --description-color: #A8AAAD;
+  --interactive-color: #FFDB58;
+
+  /* Shared surface + motion tokens for the signed-in app. */
+  --surface-inset: #1b1b1b;
+  --surface-row: #1e1e1e;
+  --line: #303030;
+  --line-strong: #3b3b3b;
+  --accent-soft: rgb(255 219 88 / 14%);
+  --accent-glow: rgb(255 219 88 / 28%);
+  --danger: #e5484d;
+  --radius-card: 18px;
+  --radius-row: 12px;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--primary-color);
+  background-image:
+    radial-gradient(1100px 560px at 88% -8%, rgb(255 219 88 / 7%), transparent 62%),
+    radial-gradient(900px 520px at -12% 108%, rgb(255 219 88 / 4.5%), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text-color);
+  color-scheme: dark;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: var(--primary-color);
+  background: var(--interactive-color);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                             */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes logged-pop {
+  0% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 0 var(--accent-glow);
+  }
+  45% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 10px rgb(255 219 88 / 0%);
+  }
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes point-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes notification-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

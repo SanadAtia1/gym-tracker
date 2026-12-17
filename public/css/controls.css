@@ -1,0 +1,176 @@
+/* ------------------------------------------------------------------ */
+/* Form controls                                                      */
+/* ------------------------------------------------------------------ */
+
+label {
+  display: block;
+}
+
+#app-view label {
+  margin-bottom: 2px;
+  color: var(--description-color);
+  font-size: 0.85rem;
+}
+
+:where(#app-view) :is(input, select, textarea) {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px;
+  color: var(--text-color);
+  background-color: #191919;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 500;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+:where(#app-view) :is(input, select, textarea):hover {
+  border-color: #555;
+}
+
+:where(#app-view) :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--interactive-color);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:where(#app-view) select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23A8AAAD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+:where(#app-view) input[type="date"] {
+  cursor: pointer;
+}
+
+/* Label on top, control + Go button side by side. */
+#day-form, #session-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 18px;
+}
+
+#day-form label, #session-form label {
+  grid-column: 1 / -1;
+}
+
+#day-select, #sess-date {
+  width: 100%;
+}
+
+#split-form, #exercise-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#split-days, #exercise-name, #exercise-sets, #exercise-reps,
+#exercise-day, #progress-exercise, #progress-metric {
+  width: 100%;
+}
+
+.exercise-targets {
+  display: flex;
+  gap: 12px;
+}
+
+.exercise-targets > div {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                            */
+/* Low-specificity base so the variants below always win.            */
+/* ------------------------------------------------------------------ */
+
+:where(#app-view) button {
+  padding: 9px 20px;
+  color: var(--text-color);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-out),
+    color 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+:where(#app-view) button:hover {
+  color: var(--interactive-color);
+  border-color: var(--interactive-color);
+  transform: translateY(-1px);
+}
+
+:where(#app-view) button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+:where(#app-view) button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--interactive-color);
+}
+
+/* Primary actions: filled yellow pills, like the sign-in button. */
+:is(.submit-day-btn, .submit-date-btn, #create-sess-btn, #new-log-btn,
+    #save-split-btn, #add-exercise-btn, #start-logging-btn,
+    #continue-workout-btn, #save-edit-btn, #save-exercise-btn,
+    #save-session-notes-btn) {
+  color: var(--primary-color);
+  background-color: var(--interactive-color);
+  border-color: var(--interactive-color);
+}
+
+:is(.submit-day-btn, .submit-date-btn, #create-sess-btn, #new-log-btn,
+    #save-split-btn, #add-exercise-btn, #start-logging-btn,
+    #continue-workout-btn, #save-edit-btn, #save-exercise-btn,
+    #save-session-notes-btn):hover {
+  color: var(--primary-color);
+  background-color: #ffe27a;
+  border-color: #ffe27a;
+  box-shadow: 0 8px 20px var(--accent-glow);
+}
+
+/* Destructive actions turn red on hover. */
+:is(#delete-log-btn, #delete-session-btn, #remove-exercise-btn,
+    #remove-set-btn, #confirm-remove-exercise-btn):hover {
+  color: #fff;
+  background-color: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 8px 20px rgb(229 72 77 / 25%);
+}
+
+#logout-btn {
+  color: var(--description-color);
+  background: transparent;
+}
+
+#save-split-btn, #add-exercise-btn {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+
+#create-sess-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 20px;
+}
+
+#continue-workout-btn {
+  margin: 4px 0 12px;
+}

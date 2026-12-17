@@ -1,0 +1,183 @@
+/* Phone-width overrides for every section. Loaded after the section files
+   so these rules win over the desktop ones; keep it last except rest-timer.css. */
+
+/* ------------------------------------------------------------------ */
+/* Mobile                                                             */
+/* ------------------------------------------------------------------ */
+
+@media screen and (max-width: 700px) {
+  .container {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "day"
+      "session"
+      "exercise";
+    width: calc(100% - 24px);
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .container > .exercise-section {
+    width: 100%;
+  }
+
+  .progress-container {
+    width: calc(100% - 24px);
+    margin: 16px auto 28px;
+    gap: 16px;
+  }
+
+  .day-section, .exercise-section, .session-section, .progress-section {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+
+  .day-section, .session-section {
+    min-height: 0;
+  }
+
+  .exercise-section:not([open]) {
+    padding: 16px 18px;
+  }
+
+  .progress-controls {
+    grid-template-columns: 1fr;
+  }
+
+  #app-view {
+    padding-bottom: 92px;
+  }
+
+  .site-header {
+    padding: 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .view-switch button {
+    min-width: 84px;
+    padding: 8px 14px;
+  }
+
+  /* The hero collapses into a floating action button on small screens. */
+  .start-today-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 900;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    animation-name: row-in;
+  }
+
+  .start-today-bar::before,
+  .start-today-bar::after,
+  .start-today-copy {
+    display: none;
+  }
+
+  #start-today-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 17px;
+    color: var(--primary-color);
+    background: var(--interactive-color);
+    border-color: var(--interactive-color);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 50%), 0 6px 20px rgb(255 219 88 / 20%);
+  }
+
+  #start-today-btn:hover {
+    background: #ffe27a;
+    transform: none;
+  }
+
+  #message-handler {
+    top: 12px;
+    bottom: auto;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    text-align: left;
+  }
+
+  .list-elements {
+    grid-template-columns: 1fr;
+  }
+
+  .exercise-actions, .list-divs {
+    justify-content: flex-start;
+  }
+
+  .auth-view {
+    padding: 12px;
+  }
+
+  .auth-card {
+    min-height: 680px;
+  }
+
+  .auth-forms {
+    height: 74%;
+  }
+
+  .auth-form {
+    left: 0;
+    width: 100%;
+    padding: 34px 28px;
+  }
+
+  .signup-form {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  .auth-card.signup-mode .login-form {
+    transform: translateX(-100%);
+  }
+
+  .auth-card.signup-mode .signup-form {
+    transform: translateX(0);
+  }
+
+  .auth-switch-panel {
+    top: 74%;
+    left: 0;
+    width: 100%;
+    height: 26%;
+  }
+
+  .auth-card.signup-mode .auth-switch-panel {
+    transform: none;
+  }
+
+  .auth-switch-copy {
+    padding: 18px 28px;
+  }
+
+  .auth-switch-copy h2 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .auth-switch-copy p {
+    margin: 8px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

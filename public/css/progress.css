@@ -1,0 +1,208 @@
+/* ------------------------------------------------------------------ */
+/* Progress                                                           */
+/* ------------------------------------------------------------------ */
+
+.progress-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.progress-chart {
+  width: 100%;
+  min-height: 260px;
+  padding: 14px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(600px 220px at 50% 0%, rgb(255 219 88 / 4%), transparent 70%),
+    #191919;
+  border: 1px solid #2f2f2f;
+  border-radius: 14px;
+}
+
+.progress-chart:empty {
+  display: none;
+}
+
+.progress-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.chart-axis {
+  fill: none;
+  stroke: #4a4a4a;
+  stroke-width: 1.5;
+}
+
+.chart-grid {
+  stroke: #2a2a2a;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.chart-area {
+  fill: url(#chart-area-fill);
+  animation: fade-in 900ms ease 300ms backwards;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--interactive-color);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 4px 10px rgb(255 219 88 / 35%));
+  animation: draw-line 1000ms var(--ease-out) forwards;
+}
+
+.chart-point {
+  fill: var(--interactive-color);
+  stroke: #171717;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: point-in 360ms var(--ease-spring) backwards;
+  transition: transform 160ms var(--ease-out);
+  cursor: default;
+}
+
+.chart-point:hover {
+  transform: scale(1.5);
+}
+
+.chart-label {
+  fill: var(--description-color);
+  font-size: 11px;
+}
+
+.progress-empty {
+  color: var(--description-color);
+  margin: 12px 0 0;
+}
+
+.heatmap-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+#heatmap-prev-year, #heatmap-next-year {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+#heatmap-prev-year:hover, #heatmap-next-year:hover {
+  color: var(--primary-color);
+  background: var(--interactive-color);
+  border-color: var(--interactive-color);
+  transform: none;
+}
+
+#heatmap-year {
+  min-width: 5ch;
+  text-align: center;
+  font-weight: 700;
+}
+
+.heatmap-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 18px 12px;
+}
+
+.heatmap-month {
+  animation: row-in 400ms var(--ease-out) backwards;
+}
+
+.heatmap-month:nth-child(2) { animation-delay: 25ms; }
+.heatmap-month:nth-child(3) { animation-delay: 50ms; }
+.heatmap-month:nth-child(4) { animation-delay: 75ms; }
+.heatmap-month:nth-child(5) { animation-delay: 100ms; }
+.heatmap-month:nth-child(6) { animation-delay: 125ms; }
+.heatmap-month:nth-child(7) { animation-delay: 150ms; }
+.heatmap-month:nth-child(8) { animation-delay: 175ms; }
+.heatmap-month:nth-child(9) { animation-delay: 200ms; }
+.heatmap-month:nth-child(10) { animation-delay: 225ms; }
+.heatmap-month:nth-child(11) { animation-delay: 250ms; }
+.heatmap-month:nth-child(12) { animation-delay: 275ms; }
+
+.heatmap-month-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--description-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 14px);
+  gap: 3px;
+}
+
+#app-view .heat-cell {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  background: #1a1a1a;
+  cursor: default;
+  transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+}
+
+#app-view .heat-cell:hover {
+  transform: none;
+}
+
+#app-view .heat-empty:hover {
+  border-color: #2a2a2a;
+}
+
+#app-view .heat-spacer {
+  visibility: hidden;
+  pointer-events: none;
+  border-color: transparent;
+  background: transparent;
+}
+
+#app-view .heat-1 { background: #3d3420; border-color: #4a4028; }
+#app-view .heat-2 { background: #6b5a24; border-color: #7a682c; }
+#app-view .heat-3 { background: #b8962e; border-color: #c9a636; }
+#app-view .heat-4 {
+  background: var(--interactive-color);
+  border-color: #ffe07a;
+  box-shadow: 0 0 8px rgb(255 219 88 / 35%);
+}
+
+#app-view .heat-cell:not(.heat-empty):not(.heat-spacer):hover {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.35);
+  outline: 1px solid var(--text-color);
+  cursor: pointer;
+}
+
+#heatmap-summary {
+  margin-top: 20px;
+}

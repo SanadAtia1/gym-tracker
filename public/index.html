@@ -3,7 +3,14 @@
 <head>
     <title>Exercise Log</title>
     <link rel="icon" type="image/png" href="/images/weight.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/controls.css">
+    <link rel="stylesheet" href="css/workout.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/rest-timer.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
@@ -89,6 +96,7 @@
             <button type="button" id="home-btn" aria-current="page">Home</button>
             <button type="button" id="progress-btn">Progress</button>
           </nav>
+          <button type="button" id="rest-timer-btn" aria-label="Rest timer"><span class="rest-timer-btn-prefix">Rest </span><span class="rest-timer-btn-word">timer</span></button>
           <button type="button" id="logout-btn">Sign out</button>
         </div>
       </header>
@@ -192,10 +200,35 @@
           <p id="heatmap-summary" class="progress-empty"></p>
         </section>
       </div>
+
+      <section id="rest-timer" class="rest-timer hidden" aria-label="Rest timer">
+        <div class="rest-timer-main">
+          <span class="rest-timer-label" id="rest-timer-label">Rest</span>
+          <span class="rest-timer-time" id="rest-timer-time" role="timer" aria-live="off">0:00</span>
+        </div>
+        <div class="rest-timer-progress" aria-hidden="true"><span id="rest-timer-bar"></span></div>
+        <div class="rest-timer-actions">
+          <button type="button" id="rest-timer-minus" aria-label="Subtract 15 seconds">−15s</button>
+          <button type="button" id="rest-timer-plus" aria-label="Add 15 seconds">+15s</button>
+          <button type="button" id="rest-timer-done" aria-label="Close rest timer">Done</button>
+          <label class="rest-timer-default">
+            <span class="rest-timer-default-text">Default</span>
+            <select id="rest-timer-duration" aria-label="Default rest length">
+              <option value="60">1:00</option>
+              <option value="90">1:30</option>
+              <option value="120">2:00</option>
+              <option value="150">2:30</option>
+              <option value="180">3:00</option>
+              <option value="240">4:00</option>
+              <option value="300">5:00</option>
+            </select>
+          </label>
+        </div>
+      </section>
     </div>
 
     <div id="message-handler" role="status" aria-live="polite"></div>
 
-    <script src="script.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
