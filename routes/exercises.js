@@ -9,7 +9,9 @@ const {
 } = require('../lib/queries.js');
 
 const router = express.Router();
+const maxExerciseNameLength = 100;
 const targetsMessage = 'Enter a name and positive whole numbers for day, sets, and reps.';
+const nameLengthMessage = `Exercise names must be ${maxExerciseNameLength} characters or fewer.`;
 
 // Store split length with the account so it follows the user across devices.
 router.patch('/users/me/split', (req, res) => {
@@ -58,6 +60,9 @@ router.post('/exercises', (req, res) => {
 
     if (!exercise || day === null || targetSets === null || targetReps === null) {
         return fail(res, 400, targetsMessage);
+    }
+    if (exercise.length > maxExerciseNameLength) {
+        return fail(res, 400, nameLengthMessage);
     }
 
     // Keep creation and day assignment atomic: either both database changes
@@ -124,7 +129,7 @@ router.patch('/exercises/:id', (req, res) => {
 
     const exercise = req.body.exercise === undefined
         ? current.exercise
-        : String(req.body.exercise).trim();
+        : stringValue(req.body.exercise).trim();
     const updatingTargets = req.body.sets !== undefined || req.body.reps !== undefined;
     const day = validDay(req.body.day);
     const targetSets = positiveInt(req.body.sets);
@@ -132,6 +137,9 @@ router.patch('/exercises/:id', (req, res) => {
 
     if (!exercise) {
         return fail(res, 400, 'Enter a name for the exercise.');
+    }
+    if (exercise.length > maxExerciseNameLength) {
+        return fail(res, 400, nameLengthMessage);
     }
     if (updatingTargets && (day === null || targetSets === null || targetReps === null)) {
         return fail(res, 400, targetsMessage);

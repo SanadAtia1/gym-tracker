@@ -80,7 +80,9 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 - Session, verification, and reset tokens are random 256-bit values; only their **SHA-256 digests** are stored, so a leaked database can't be used to hijack accounts.
 - Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - **Layered rate limiting** with tighter limits on login, password-recovery, and the account settings that check your password.
-- Generic responses on login, resend, and forgot-password so the API doesn't reveal which emails have accounts.
+- Generic responses (and equal hashing time) on sign-up, login, resend, and forgot-password so the API doesn't reveal which emails have accounts. Signing up with an email that already has an account sends that owner a "you already have an account" email instead.
+- Signing up again with an email that is still unverified replaces the pending signup and cancels its link, so nobody can pre-register someone else's email with a password they know.
+- **Security headers** on every response: a strict `Content-Security-Policy`, clickjacking protection, `nosniff`, `Referrer-Policy`, and HSTS in production.
 - Every query is scoped to the signed-in user, so one user can't read or modify another's data by guessing IDs.
 - Production config is validated at startup; the server refuses to boot with missing email or URL settings.
 - An hourly cleanup removes expired sessions and tokens, and unverified accounts older than 7 days, so an abandoned signup doesn't hold an email address forever.
@@ -111,6 +113,7 @@ lib/                   Server helpers
   queries.js           Ownership checks and SQL shared between routes
   demo.js              Seeded, throwaway demo accounts
   validation.js        Input parsing and the { success, message } error helper
+  security-headers.js  CSP and other browser-protection headers
   rate-limits.js, config.js, purge.js
 routes/                One router per area: auth, account (settings), exercises (split), sessions (+ logs), progress
 public/

@@ -129,7 +129,17 @@ router.post('/sessions/start-today', (req, res) => {
         LIMIT 1
     `).get(req.user.user_id);
     const day = nextSplitDay(lastSession?.dayLogged, req.user.split_days);
-    const sessID = insertSession(sessionDate, day, req.user.user_id);
+    let sessID;
+    try {
+        sessID = insertSession(sessionDate, day, req.user.user_id);
+    } catch (error) {
+        // Two taps at once can both find no session; the unique index lets
+        // only the first insert through.
+        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+            return fail(res, 409, duplicateSessionMessage);
+        }
+        throw error;
+    }
 
     return res.status(201).json({
         success: true,

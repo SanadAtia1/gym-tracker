@@ -12,14 +12,18 @@ const {
     sessionTokenFrom,
     digestToken,
     hashPassword,
-    passwordMatches,
+    passwordMatchesUser,
     clearSessionCookie,
     createAuthSession,
     createVerificationToken,
     createPasswordResetToken,
     getAuthenticatedUser
 } = require('../lib/auth.js');
-const { sendVerificationEmail, sendPasswordResetEmail } = require('../lib/email.js');
+const {
+    sendVerificationEmail,
+    sendPasswordResetEmail,
+    sendAccountExistsEmail
+} = require('../lib/email.js');
 const {
     demoSessionDurationMs,
     maxLiveDemoAccounts,
@@ -52,15 +56,48 @@ router.post('/signup', async (req, res) => {
     try {
         // Store the derived password hash, never the original password.
         const passwordHash = await hashPassword(password);
-        const result = db.prepare(`
-            INSERT INTO users (name, email, password_hash)
-            VALUES (?, ?, ?)
-        `).run(name, email, passwordHash);
-        const verificationToken = createVerificationToken(result.lastInsertRowid);
-        let delivery;
+
+        // An unverified signup is replaced rather than refused. Otherwise
+        // someone could sign up first with another person's email and a
+        // password they know, then wait for the owner to verify it. Replacing
+        // it also issues a new link, which cancels any earlier one.
+        // A verified account gets a "you already have an account" email
+        // instead, and the response is the same either way, so signup does
+        // not reveal which emails have accounts.
+        const registerUser = db.transaction(() => {
+            const existing = db.prepare(`
+                SELECT user_id, email_verified_at FROM users WHERE email = ?
+            `).get(email);
+
+            if (existing?.email_verified_at) {
+                return { userId: existing.user_id, alreadyVerified: true };
+            }
+            if (existing) {
+                db.prepare(`
+                    UPDATE users
+                    SET name = ?, password_hash = ?, created_at = CURRENT_TIMESTAMP
+                    WHERE user_id = ?
+                `).run(name, passwordHash, existing.user_id);
+                return { userId: existing.user_id, alreadyVerified: false };
+            }
+            const result = db.prepare(`
+                INSERT INTO users (name, email, password_hash)
+                VALUES (?, ?, ?)
+            `).run(name, email, passwordHash);
+            return { userId: result.lastInsertRowid, alreadyVerified: false };
+        });
+
+        const { userId, alreadyVerified } = registerUser();
+        let delivery = {};
 
         try {
-            delivery = await sendVerificationEmail({ name, email }, verificationToken, req);
+            if (alreadyVerified) {
+                const owner = db.prepare('SELECT name, email FROM users WHERE user_id = ?').get(userId);
+                await sendAccountExistsEmail(owner, req);
+            } else {
+                const verificationToken = createVerificationToken(userId);
+                delivery = await sendVerificationEmail({ name, email }, verificationToken, req);
+            }
         } catch (emailError) {
             console.error('Error sending verification email:', emailError);
             return fail(
@@ -78,9 +115,6 @@ router.post('/signup', async (req, res) => {
             verificationUrl: delivery.verificationUrl
         });
     } catch (error) {
-        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-            return fail(res, 409, 'An account already exists for that email.');
-        }
         console.error('Error creating account:', error);
         return fail(res, 500, 'Unable to create account.');
     }
@@ -93,9 +127,10 @@ router.post('/login', async (req, res) => {
     const password = stringValue(req.body.password);
     const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
 
-    // Use the same generic response for an unknown email and a bad password so
-    // callers cannot discover which email addresses have accounts.
-    if (!user || !(await passwordMatches(password, user.password_hash))) {
+    // Use the same generic response (and the same hashing time) for an unknown
+    // email and a bad password so callers cannot discover which email
+    // addresses have accounts.
+    if (!(await passwordMatchesUser(password, user))) {
         return fail(res, 401, 'Incorrect email or password.');
     }
     if (!user.email_verified_at) {

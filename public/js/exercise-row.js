@@ -85,6 +85,7 @@ function createEditor(exercise, { onSaved, onCancel }) {
     nameInput.className = 'edit-exercise-name';
     nameInput.value = exercise.exercise;
     nameInput.required = true;
+    nameInput.maxLength = 100;
     nameInput.setAttribute('aria-label', 'Exercise name');
 
     const setsInput = createNumberInput(
