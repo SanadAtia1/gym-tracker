@@ -154,11 +154,6 @@ label {
   box-shadow: 0 8px 20px rgb(229 72 77 / 25%);
 }
 
-#logout-btn {
-  color: var(--description-color);
-  background: transparent;
-}
-
 #save-split-btn, #add-exercise-btn {
   margin-top: 8px;
   align-self: flex-start;

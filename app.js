@@ -28,6 +28,7 @@ app.use(requireAuth);
 app.use(require('./routes/exercises.js'));
 app.use(require('./routes/sessions.js'));
 app.use(require('./routes/progress.js'));
+app.use(require('./routes/account.js'));
 
 schedulePurge();
 

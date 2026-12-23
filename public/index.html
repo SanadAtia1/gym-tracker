@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/progress.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/rest-timer.css">
+    <link rel="stylesheet" href="css/account.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
@@ -100,7 +101,7 @@
             <button type="button" id="progress-btn">Progress</button>
           </nav>
           <button type="button" id="rest-timer-btn" aria-label="Rest timer"><span class="rest-timer-btn-prefix">Rest </span><span class="rest-timer-btn-word">timer</span></button>
-          <button type="button" id="logout-btn">Sign out</button>
+          <button type="button" id="account-btn" aria-label="Account settings" aria-haspopup="dialog"><span id="account-btn-initial"></span></button>
         </div>
       </header>
 
@@ -245,6 +246,124 @@
           </label>
         </div>
       </section>
+
+      <dialog id="account-panel" class="account-panel" aria-labelledby="account-title">
+        <div class="account-sheet">
+          <div class="account-topbar">
+            <h2 id="account-title">Account</h2>
+            <button type="button" id="account-close-btn" class="account-icon-btn" aria-label="Close account settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+
+          <section class="account-profile">
+            <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+            <div class="account-identity">
+              <p class="account-name" id="account-name"></p>
+              <p class="account-email" id="account-email"></p>
+              <p class="account-since" id="account-since"></p>
+            </div>
+          </section>
+
+          <dl class="account-stats">
+            <div><dt>Workouts</dt><dd id="account-stat-workouts">–</dd></div>
+            <div><dt>Sets</dt><dd id="account-stat-sets">–</dd></div>
+            <div><dt>Devices</dt><dd id="account-stat-devices">–</dd></div>
+          </dl>
+
+          <div class="account-demo-note account-demo-only">
+            <p><strong>This is a demo account.</strong> It's deleted when you sign out or after 24 hours. Create your own account to keep your workouts and use password and account settings.</p>
+            <button type="button" id="account-demo-signup-btn" class="account-primary-btn">Create your own account</button>
+          </div>
+
+          <p class="account-group-label">Profile</p>
+          <div class="account-group">
+            <details class="account-item" name="account-item">
+              <summary>
+                <span class="account-item-title">Display name</span>
+                <span class="account-item-value" id="account-name-value"></span>
+              </summary>
+              <form id="account-name-form" class="account-form">
+                <label for="account-name-input">Name</label>
+                <input type="text" id="account-name-input" autocomplete="name" maxlength="80" required>
+                <div class="account-form-actions">
+                  <button type="submit" class="account-primary-btn">Save name</button>
+                </div>
+                <p class="account-status" role="status"></p>
+              </form>
+            </details>
+            <div class="account-item account-item-static account-real-only">
+              <span class="account-item-title">Email</span>
+              <span class="account-item-value" id="account-email-value"></span>
+            </div>
+          </div>
+
+          <p class="account-group-label account-real-only">Security</p>
+          <div class="account-group account-real-only">
+            <details class="account-item" name="account-item">
+              <summary>
+                <span class="account-item-title">Change password</span>
+              </summary>
+              <form id="account-password-form" class="account-form">
+                <input type="text" class="account-hidden-username" autocomplete="username" tabindex="-1" aria-hidden="true">
+                <label for="account-current-password">Current password</label>
+                <input type="password" id="account-current-password" autocomplete="current-password" required>
+                <label for="account-new-password">New password</label>
+                <input type="password" id="account-new-password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                <label for="account-confirm-password">Confirm new password</label>
+                <input type="password" id="account-confirm-password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                <p class="account-hint">At least 8 characters. Other devices will be signed out.</p>
+                <div class="account-form-actions">
+                  <button type="submit" class="account-primary-btn">Update password</button>
+                </div>
+                <p class="account-status" role="status"></p>
+              </form>
+            </details>
+            <div class="account-item account-item-static account-item-stack">
+              <div>
+                <span class="account-item-title">Active devices</span>
+                <span class="account-item-sub" id="account-devices-text"></span>
+              </div>
+              <button type="button" id="account-sign-out-others-btn" class="account-secondary-btn">Sign out others</button>
+              <p class="account-status" id="account-devices-status" role="status"></p>
+            </div>
+          </div>
+
+          <p class="account-group-label">Your data</p>
+          <div class="account-group">
+            <div class="account-item account-item-static account-item-stack">
+              <div>
+                <span class="account-item-title">Export workout history</span>
+                <span class="account-item-sub">Every set you've logged, as a CSV file for Excel or Sheets.</span>
+              </div>
+              <a href="/account/export" id="account-export-link" class="account-secondary-btn" download>Download CSV</a>
+            </div>
+          </div>
+
+          <button type="button" id="logout-btn" class="account-signout-btn">Sign out</button>
+
+          <p class="account-group-label account-danger-label account-real-only">Danger zone</p>
+          <div class="account-group account-danger account-real-only">
+            <details class="account-item" name="account-item">
+              <summary>
+                <span class="account-item-title">Delete account</span>
+              </summary>
+              <form id="account-delete-form" class="account-form">
+                <p class="account-warning">This permanently deletes your account, split, exercises and every logged workout. It can't be undone. Download your history first if you want to keep it.</p>
+                <input type="text" class="account-hidden-username" autocomplete="username" tabindex="-1" aria-hidden="true">
+                <label for="account-delete-password">Password</label>
+                <input type="password" id="account-delete-password" autocomplete="current-password" required>
+                <label for="account-delete-confirm">Type DELETE to confirm</label>
+                <input type="text" id="account-delete-confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                <div class="account-form-actions">
+                  <button type="submit" id="account-delete-btn" class="account-danger-btn" disabled>Delete my account</button>
+                </div>
+                <p class="account-status" role="status"></p>
+              </form>
+            </details>
+          </div>
+        </div>
+      </dialog>
     </div>
 
     <div id="message-handler" role="status" aria-live="polite"></div>

@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { displayMsg } from './ui.js';
 import { stopRestTimer } from './rest-timer.js';
+import { closeAccountPanel } from './account.js';
 
 const byId = (id) => document.getElementById(id);
 const authView = byId('auth-view');
@@ -38,6 +39,7 @@ function showDevLink(link, url) {
 
 export function showAuth() {
     stopRestTimer();
+    closeAccountPanel();
     appView.classList.add('hidden');
     authView.classList.remove('hidden');
     setAuthMode(null);

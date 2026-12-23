@@ -22,6 +22,17 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
   </tr>
 </table>
 
+<table>
+  <tr>
+    <th>Try the demo</th>
+    <th>Account settings</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/demo.png" alt="The New here? panel on the sign-in screen, with Sign up and Try the demo buttons"></td>
+    <td width="50%"><img src="docs/account.png" alt="The account panel: profile with workout, set and device counts, display name, email, change password, active devices, export workout history, sign out, and a danger zone with delete account"></td>
+  </tr>
+</table>
+
 ---
 
 ## Features
@@ -52,13 +63,23 @@ A full-stack workout tracker for lifters who train on a custom split. Build your
 - Accessible touches: labeled form controls and an `aria-live` region for status and error notifications.
 - Session dates use the browser's local calendar date, so late-night workouts aren't shifted by UTC.
 
+**Account settings**
+- The round button with your initial in the header opens an account panel. It slides in from the right on a computer and up from the bottom on a phone.
+- **Profile:** your name, email, when you joined, and counts of your workouts, logged sets and signed-in devices.
+- **Display name:** edit it in place; the header updates straight away.
+- **Change password:** asks for your current password. This device stays signed in and every other device is signed out.
+- **Active devices:** see how many devices are signed in and sign out all the others in one tap.
+- **Export workout history:** download every logged set as a CSV file (date, split day, exercise, set, weight, reps, session notes) to open in Excel or Google Sheets. Text cells that would run as spreadsheet formulas are escaped.
+- **Delete account:** needs your password and typing DELETE, then removes the account and all of its data.
+- **Demo accounts** see a trimmed panel: no email, password, device or delete options (signing out already deletes a demo), and a prompt to create a real account.
+
 **Accounts and security**
 - Email and password sign-up with **email verification** required before first sign-in.
 - **Password reset** via a one-hour, single-use emailed link. Resetting revokes all existing sessions on every device.
 - Passwords hashed with **scrypt** and a unique per-user salt, compared in constant time.
 - Session, verification, and reset tokens are random 256-bit values; only their **SHA-256 digests** are stored, so a leaked database can't be used to hijack accounts.
 - Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
-- **Layered rate limiting** with tighter limits on login and password-recovery endpoints.
+- **Layered rate limiting** with tighter limits on login, password-recovery, and the account settings that check your password.
 - Generic responses on login, resend, and forgot-password so the API doesn't reveal which emails have accounts.
 - Every query is scoped to the signed-in user, so one user can't read or modify another's data by guessing IDs.
 - Production config is validated at startup; the server refuses to boot with missing email or URL settings.
@@ -91,7 +112,7 @@ lib/                   Server helpers
   demo.js              Seeded, throwaway demo accounts
   validation.js        Input parsing and the { success, message } error helper
   rate-limits.js, config.js, purge.js
-routes/                One router per area: auth, exercises (split), sessions (+ logs), progress
+routes/                One router per area: auth, account (settings), exercises (split), sessions (+ logs), progress
 public/
   index.html
   css/                 One file per UI section; responsive.css must load after the others
@@ -137,7 +158,7 @@ users ──┬── auth_sessions
 
 **App (requires sign-in):**
 
-Every response has the form `{ success, message, ...data }`, and errors use a matching HTTP status (400 invalid input, 404 not found or not yours, 409 conflict).
+Every response has the form `{ success, message, ...data }`, and errors use a matching HTTP status (400 invalid input, 403 wrong current password or not allowed for a demo account, 404 not found or not yours, 409 conflict).
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -158,6 +179,12 @@ Every response has the form `{ success, message, ...data }`, and errors use a ma
 | GET | `/progress/exercises` | Exercises that have logged sets |
 | GET | `/progress/exercises/:id` | Per-session max weight, volume, and estimated 1RM |
 | GET | `/progress/consistency?year=` | Training days for the heatmap |
+| GET | `/account` | Profile and stats for the account panel |
+| PATCH | `/account` | Change your display name |
+| POST | `/account/password` | Change your password (signs out other devices) |
+| POST | `/account/sign-out-others` | Sign out every other device |
+| GET | `/account/export` | Download your workout history as CSV |
+| DELETE | `/account` | Delete your account and all its data (password and `DELETE` confirmation required) |
 
 ---
 

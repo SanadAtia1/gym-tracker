@@ -9,6 +9,7 @@ import { resetWorkoutCards } from './workout.js';
 import { resumeRestTimer } from './rest-timer.js';
 import { loadProgressExercises } from './progress-chart.js';
 import { refreshHeatmap } from './heatmap.js';
+import { initAccount, setAccountUser } from './account.js';
 import './session-history.js';
 
 const authView = document.getElementById('auth-view');
@@ -21,6 +22,7 @@ function showApp(user) {
     appView.classList.remove('hidden');
     userGreeting.textContent = `Signed in as ${user.name}`;
     demoBanner.classList.toggle('hidden', !user.is_demo);
+    setAccountUser(user);
     updateDayOptions(user.split_days);
     showWorkoutView();
     resumeRestTimer();
@@ -42,19 +44,32 @@ progressButton.addEventListener('click', () => {
     refreshHeatmap();
 });
 
-document.getElementById('logout-btn').addEventListener('click', async () => {
-    await api('/auth/logout', { method: 'POST' });
-    goHome();
-    showAuth();
-    displayMsg('Signed out', false);
+initAccount({
+    onNameChange(name) {
+        userGreeting.textContent = `Signed in as ${name}`;
+    },
+    async onSignOut() {
+        await api('/auth/logout', { method: 'POST' });
+        goHome();
+        showAuth();
+        displayMsg('Signed out', false);
+    },
+    onDeleted(message) {
+        goHome();
+        showAuth();
+        displayMsg(message, false);
+    },
+    onDemoSignup: leaveDemoForSignup
 });
 
 // Leaving the demo signs out (which deletes the demo account) and opens signup.
-document.getElementById('demo-signup-btn').addEventListener('click', async () => {
+async function leaveDemoForSignup() {
     await api('/auth/logout', { method: 'POST' });
     goHome();
     showSignup();
-});
+}
+
+document.getElementById('demo-signup-btn').addEventListener('click', leaveDemoForSignup);
 
 setUnauthorizedHandler(() => {
     showAuth();
